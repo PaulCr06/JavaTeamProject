@@ -1,6 +1,12 @@
 package com.example.demo.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+
+@Entity
 public class TeachingAssignment implements Identifiable<String> {
+
+    @Id
     private String id;
     private String courseId;
     private String staffId;

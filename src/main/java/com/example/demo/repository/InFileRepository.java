@@ -4,6 +4,7 @@ import com.example.demo.model.Identifiable;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.springframework.context.annotation.Profile;
 
 import java.io.File;
 import java.io.IOException;
@@ -13,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Profile("file")
 public abstract class InFileRepository<T extends Identifiable<ID>, ID> implements CrudRepository<T, ID> {
     protected final Map<ID, T> repositoryMap = new HashMap<>();
 

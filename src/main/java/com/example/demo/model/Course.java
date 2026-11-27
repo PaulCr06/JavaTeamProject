@@ -1,15 +1,23 @@
 package com.example.demo.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
+
 import java.util.ArrayList;
 import java.util.List;
-
+@Entity
 public class Course implements Identifiable<String> {
+
+    @Id
     private String id;
     private String title;
     private int credits;
     private String departmentId;
     private String roomId;
+    @Transient
     private List<Enrollment> enrollments = new ArrayList<>();
+    @Transient
     private List<TeachingAssignment> assignments = new ArrayList<>();
 
     public Course(){}

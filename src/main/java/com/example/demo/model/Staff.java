@@ -1,12 +1,21 @@
 package com.example.demo.model;
 
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
-
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Staff implements Identifiable<String> {
+
+
+    @Id
     private String id;
     private String name;
+    @Transient
     private List<TeachingAssignment> assignments = new ArrayList<>();
+
+
 
     public Staff(){}
 

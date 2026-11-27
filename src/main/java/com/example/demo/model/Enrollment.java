@@ -1,8 +1,13 @@
 package com.example.demo.model;
 
-import java.time.LocalDate;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 
+import java.time.LocalDate;
+@Entity
 public class Enrollment implements Identifiable<String> {
+
+    @Id
     private String id;
     private String studentId;
     private String courseId;

@@ -1,7 +1,12 @@
 package com.example.demo.model;
 
+import jakarta.persistence.Entity;
+
+@Entity
 public class Assistant extends Staff {
     private Roles role;
+
+
 
     public Assistant() {
         super();

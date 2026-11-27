@@ -1,7 +1,9 @@
 package com.example.demo.model;
 
-import java.time.LocalDate;
+import jakarta.persistence.Entity;
 
+import java.time.LocalDate;
+@Entity
 public class Teacher extends Staff {
     private String title;
     private String departmentId;
