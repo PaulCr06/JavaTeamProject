@@ -6,10 +6,10 @@
 <body>
 <h1>Assignment Details</h1>
 
-<p>ID: <span th:text="${teachingAssignment.id}"></span></p>
-<p>Course ID: <span th:text="${teachingAssignment.courseId}"></span></p>
-<p>Staff ID: <span th:text="${teachingAssignment.staffId}"></span></p>
-<p>Managing Role: <span th:text="${teachingAssignment.managing}"></span></p>
+<p>ID: <span th:text="${assignment.id}"></span></p>
+<p>Course ID: <span th:text="${assignment.courseId}"></span></p>
+<p>Staff ID: <span th:text="${assignment.staffId}"></span></p>
+<p>Managing Role: <span th:text="${assignment.managing}"></span></p>
 
 <a th:href="@{/teachingassignment}">Back to list</a>
 </body>

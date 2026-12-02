@@ -1,13 +1,11 @@
 package com.example.demo.repository;
 
 import com.example.demo.model.Identifiable;
-import org.springframework.context.annotation.Profile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-@Profile("memory")
 public abstract class InMemoryRepository<T extends Identifiable<ID>, ID> implements CrudRepository<T, ID> {
 
     protected final Map<ID, T> repositoryMap = new HashMap<>();
