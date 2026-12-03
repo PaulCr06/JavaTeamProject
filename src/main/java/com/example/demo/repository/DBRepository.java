@@ -3,8 +3,11 @@ package com.example.demo.repository;
 import com.example.demo.model.Identifiable;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.hibernate.Hibernate;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.lang.reflect.Field;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -25,6 +28,28 @@ public abstract class DBRepository<T extends Identifiable<ID>, ID> implements Cr
         this.transactionTemplate = transactionTemplate;
         this.entityClass = entityClass;
         this.idPrefix = idPrefix != null ? idPrefix : "";
+    }
+
+    private void initializeCollections(T entity) {
+        if (entity == null) {
+            return;
+        }
+        Class<?> current = entity.getClass();
+        while (current != null && current != Object.class) {
+            for (Field field : current.getDeclaredFields()) {
+                if (Collection.class.isAssignableFrom(field.getType())) {
+                    field.setAccessible(true);
+                    try {
+                        Object value = field.get(entity);
+                        if (value != null) {
+                            Hibernate.initialize(value);
+                        }
+                    } catch (IllegalAccessException ignored) {
+                    }
+                }
+            }
+            current = current.getSuperclass();
+        }
     }
 
     protected void validateId(ID id) {
@@ -88,16 +113,23 @@ public abstract class DBRepository<T extends Identifiable<ID>, ID> implements Cr
                 }
             }
             entityManager.persist(entity);
+            initializeCollections(entity);
             return entity;
         });
     }
 
     @Override
     public List<T> findAll() {
-        return entityManager.createQuery(
-                "SELECT e FROM " + entityClass.getSimpleName() + " e",
-                entityClass
-        ).getResultList();
+        return transactionTemplate.execute(status -> {
+            List<T> results = entityManager.createQuery(
+                    "SELECT e FROM " + entityClass.getSimpleName() + " e",
+                    entityClass
+            ).getResultList();
+            for (T item : results) {
+                initializeCollections(item);
+            }
+            return results;
+        });
     }
 
     @Override
@@ -105,7 +137,11 @@ public abstract class DBRepository<T extends Identifiable<ID>, ID> implements Cr
         if (id == null || (id instanceof String str && str.trim().isEmpty())) {
             return null;
         }
-        return entityManager.find(entityClass, id);
+        return transactionTemplate.execute(status -> {
+            T found = entityManager.find(entityClass, id);
+            initializeCollections(found);
+            return found;
+        });
     }
 
     @Override
@@ -132,7 +168,9 @@ public abstract class DBRepository<T extends Identifiable<ID>, ID> implements Cr
             if (existing == null) {
                 return null;
             }
-            return entityManager.merge(entity);
+            T merged = entityManager.merge(entity);
+            initializeCollections(merged);
+            return merged;
         });
     }
 }

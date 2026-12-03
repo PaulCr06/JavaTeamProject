@@ -30,6 +30,9 @@ public class DepartmentService {
     }
 
     public Department getDepartmentById(String id) {
+        if (id == null) {
+            return null;
+        }
         Department department = departmentRepository.findById(id);
         if (department != null) {
             List<Course> deptCourses = new ArrayList<>();

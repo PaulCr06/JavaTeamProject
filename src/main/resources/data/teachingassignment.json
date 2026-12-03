@@ -18,4 +18,40 @@
   "courseId" : "c5",
   "staffId" : "t5",
   "managing" : "Seminary"
+},
+{
+  "id" : "ta1",
+  "courseId" : "c1",
+  "staffId" : "t1",
+  "managing" : "Course"
+},
+{
+  "id" : "ta2",
+  "courseId" : "c1",
+  "staffId" : "a1",
+  "managing" : "Lab"
+},
+{
+  "id" : "ta3",
+  "courseId" : "c2",
+  "staffId" : "t2",
+  "managing" : "Course"
+},
+{
+  "id" : "ta5",
+  "courseId" : "c3",
+  "staffId" : "t3",
+  "managing" : "Course"
+},
+{
+  "id" : "ta6",
+  "courseId" : "c3",
+  "staffId" : "a3",
+  "managing" : "Lab"
+},
+{
+  "id" : "ta7",
+  "courseId" : "c4",
+  "staffId" : "t4",
+  "managing" : "Seminary"
 } ]

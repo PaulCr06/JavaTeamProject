@@ -52,34 +52,48 @@ public class CourseService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: Credits must be a positive integer!");
         }
 
+        if (course.getDepartmentId() == null || course.getDepartmentId().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: Department ID must not be empty!");
+        }
+        if (course.getRoomId() == null || course.getRoomId().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: Room ID must not be empty!");
+        }
+
+        Department department = null;
         if (departmentRepository != null) {
-            Department department = departmentRepository.findById(course.getDepartmentId());
+            department = departmentRepository.findById(course.getDepartmentId());
             if (department == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: Department with this ID does not exist!");
             }
-            if (department.getCourses() == null) {
-                department.setCourses(new ArrayList<>());
-            }
-            department.getCourses().add(course);
-            departmentRepository.update(department);
         }
 
+        Room room = null;
         if (roomRepository != null) {
-            Room room = roomRepository.findById(course.getRoomId());
+            room = roomRepository.findById(course.getRoomId());
             if (room == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: Room with this ID does not exist!");
             }
+        }
+
+        Course savedCourse = courseRepository != null ? courseRepository.save(course) : course;
+
+        if (department != null) {
+            if (department.getCourses() == null) {
+                department.setCourses(new ArrayList<>());
+            }
+            department.getCourses().add(savedCourse);
+            departmentRepository.update(department);
+        }
+
+        if (room != null) {
             if (room.getCourses() == null) {
                 room.setCourses(new ArrayList<>());
             }
-            room.getCourses().add(course);
+            room.getCourses().add(savedCourse);
             roomRepository.update(room);
         }
 
-        if (courseRepository != null) {
-            return courseRepository.save(course);
-        }
-        return course;
+        return savedCourse;
     }
 
     public Course updateCourse(Course course) {
@@ -98,54 +112,60 @@ public class CourseService {
             return null;
         }
 
+        if (departmentRepository != null && departmentRepository.findById(course.getDepartmentId()) == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: Department with this ID does not exist!");
+        }
+        if (roomRepository != null && roomRepository.findById(course.getRoomId()) == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: Room with this ID does not exist!");
+        }
+
         if (departmentRepository != null) {
-            Department department = departmentRepository.findById(course.getDepartmentId());
-            if (department == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: Department with this ID does not exist!");
-            }
             Department oldDepartment = departmentRepository.findById(existing.getDepartmentId());
             if (oldDepartment != null && oldDepartment.getCourses() != null) {
                 oldDepartment.getCourses().removeIf(c -> c.getId().equals(existing.getId()));
                 departmentRepository.update(oldDepartment);
             }
-            Department targetDepartment = departmentRepository.findById(course.getDepartmentId());
-            if (targetDepartment != null) {
-                if (targetDepartment.getCourses() == null) {
-                    targetDepartment.setCourses(new ArrayList<>());
-                }
-                targetDepartment.getCourses().add(course);
-                departmentRepository.update(targetDepartment);
-            }
         }
 
         if (roomRepository != null) {
-            Room room = roomRepository.findById(course.getRoomId());
-            if (room == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Error: Room with this ID does not exist!");
-            }
             Room oldRoom = roomRepository.findById(existing.getRoomId());
             if (oldRoom != null && oldRoom.getCourses() != null) {
                 oldRoom.getCourses().removeIf(c -> c.getId().equals(existing.getId()));
                 roomRepository.update(oldRoom);
             }
-            Room targetRoom = roomRepository.findById(course.getRoomId());
-            if (targetRoom != null) {
-                if (targetRoom.getCourses() == null) {
-                    targetRoom.setCourses(new ArrayList<>());
-                }
-                targetRoom.getCourses().add(course);
-                roomRepository.update(targetRoom);
-            }
         }
 
         course.setEnrollments(existing.getEnrollments());
         course.setAssignments(existing.getAssignments());
+        Course updatedCourse = courseRepository.update(course);
 
-        return courseRepository.update(course);
+        if (departmentRepository != null) {
+            Department targetDepartment = departmentRepository.findById(updatedCourse.getDepartmentId());
+            if (targetDepartment != null) {
+                if (targetDepartment.getCourses() == null) {
+                    targetDepartment.setCourses(new ArrayList<>());
+                }
+                targetDepartment.getCourses().add(updatedCourse);
+                departmentRepository.update(targetDepartment);
+            }
+        }
+
+        if (roomRepository != null) {
+            Room targetRoom = roomRepository.findById(updatedCourse.getRoomId());
+            if (targetRoom != null) {
+                if (targetRoom.getCourses() == null) {
+                    targetRoom.setCourses(new ArrayList<>());
+                }
+                targetRoom.getCourses().add(updatedCourse);
+                roomRepository.update(targetRoom);
+            }
+        }
+
+        return updatedCourse;
     }
 
     public Course getCourse(String id) {
-        if (courseRepository == null) {
+        if (courseRepository == null || id == null) {
             return null;
         }
         Course course = courseRepository.findById(id);

@@ -223,4 +223,8 @@
     "assignments" : [ ]
   } ],
   "teachers" : [ ]
+},
+{
+  "id" : "dep1",
+  "name" : "Computer Science"
 } ]

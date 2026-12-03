@@ -25,6 +25,9 @@ public class RoomService {
     }
 
     public Room getRoom(String roomId) {
+        if (roomId == null) {
+            return null;
+        }
         Room room = roomRepository.findById(roomId);
         if (room != null) {
             List<Course> roomCourses = new ArrayList<>();

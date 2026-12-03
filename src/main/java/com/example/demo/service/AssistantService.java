@@ -60,6 +60,9 @@ public class AssistantService {
     }
 
     public Assistant getAssistantById(String id) {
+        if (id == null) {
+            return null;
+        }
         Assistant assistant = assistantRepository.findById(id);
         if (assistant != null && teachingAssignmentRepository != null) {
             List<TeachingAssignment> assignments = new ArrayList<>();

@@ -93,6 +93,9 @@ public class TeacherService {
     }
 
     public Teacher getTeacherById(String id) {
+        if (id == null) {
+            return null;
+        }
         Teacher teacher = teacherRepository.findById(id);
         if (teacher != null && teachingAssignmentRepository != null) {
             List<TeachingAssignment> assignments = new ArrayList<>();

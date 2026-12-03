@@ -1,6 +1,5 @@
 package com.example.demo.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -17,12 +16,10 @@ public class University implements Identifiable<String> {
 
     @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "university_id")
-    @JsonIgnore
     private List<Department> departments = new ArrayList<>();
 
     @OneToMany(fetch = FetchType.LAZY)
     @JoinColumn(name = "university_id")
-    @JsonIgnore
     private List<Room> rooms = new ArrayList<>();
 
     public University(){}

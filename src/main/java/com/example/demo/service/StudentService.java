@@ -76,18 +76,26 @@ public class StudentService {
     }
 
     public void deleteStudent(String id) {
-        List<Enrollment> allEnrollments = enrollmentRepository.findAll();
-        for (Enrollment enrollment : allEnrollments) {
-            if (id.equals(enrollment.getStudentId())) {
-                enrollmentService.deleteEnrollment(enrollment.getId());
+        if (id == null) {
+            return;
+        }
+        if (enrollmentRepository != null && enrollmentService != null) {
+            List<Enrollment> allEnrollments = enrollmentRepository.findAll();
+            for (Enrollment enrollment : allEnrollments) {
+                if (id.equals(enrollment.getStudentId())) {
+                    enrollmentService.deleteEnrollment(enrollment.getId());
+                }
             }
         }
         studentRepository.delete(id);
     }
 
     public Student findStudentById(String id) {
+        if (id == null) {
+            return null;
+        }
         Student student = studentRepository.findById(id);
-        if (student != null) {
+        if (student != null && enrollmentRepository != null) {
             List<Enrollment> studentEnrollments = new ArrayList<>();
             for (Enrollment enrollment : enrollmentRepository.findAll()) {
                 if (id.equals(enrollment.getStudentId())) {

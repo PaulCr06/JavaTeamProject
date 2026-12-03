@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -90,7 +91,7 @@ class TeachingAssignmentServiceTests {
         assertNull(assignmentRepository.findById("assignment"));
     }
 
-    private static class AssignmentRepository extends TeachingAssignmentRepository {
+    private static class AssignmentRepository implements TeachingAssignmentRepository {
         private final Map<String, TeachingAssignment> values = new HashMap<>();
 
         void put(TeachingAssignment assignment) {
@@ -101,6 +102,11 @@ class TeachingAssignmentServiceTests {
         public TeachingAssignment save(TeachingAssignment assignment) {
             put(assignment);
             return assignment;
+        }
+
+        @Override
+        public List<TeachingAssignment> findAll() {
+            return new ArrayList<>(values.values());
         }
 
         @Override
@@ -120,7 +126,7 @@ class TeachingAssignmentServiceTests {
         }
     }
 
-    private static class CoursesRepository extends CourseRepository {
+    private static class CoursesRepository implements CourseRepository {
         private final Map<String, Course> values = new HashMap<>();
         private final Map<String, Integer> updateCounts = new HashMap<>();
 
@@ -130,6 +136,17 @@ class TeachingAssignmentServiceTests {
 
         int updateCountFor(String id) {
             return updateCounts.getOrDefault(id, 0);
+        }
+
+        @Override
+        public Course save(Course course) {
+            put(course);
+            return course;
+        }
+
+        @Override
+        public List<Course> findAll() {
+            return new ArrayList<>(values.values());
         }
 
         @Override
@@ -143,9 +160,14 @@ class TeachingAssignmentServiceTests {
         public Course findById(String id) {
             return values.get(id);
         }
+
+        @Override
+        public void delete(String id) {
+            values.remove(id);
+        }
     }
 
-    private static class TeachersRepository extends TeacherRepository {
+    private static class TeachersRepository implements TeacherRepository {
         private final Map<String, Teacher> values = new HashMap<>();
         private final Map<String, Integer> updateCounts = new HashMap<>();
 
@@ -155,6 +177,17 @@ class TeachingAssignmentServiceTests {
 
         int updateCountFor(String id) {
             return updateCounts.getOrDefault(id, 0);
+        }
+
+        @Override
+        public Teacher save(Teacher teacher) {
+            put(teacher);
+            return teacher;
+        }
+
+        @Override
+        public List<Teacher> findAll() {
+            return new ArrayList<>(values.values());
         }
 
         @Override
@@ -168,12 +201,36 @@ class TeachingAssignmentServiceTests {
         public Teacher findById(String id) {
             return values.get(id);
         }
+
+        @Override
+        public void delete(String id) {
+            values.remove(id);
+        }
     }
 
-    private static class FakeAssistantRepository extends AssistantRepository {
+    private static class FakeAssistantRepository implements AssistantRepository {
+        @Override
+        public Assistant save(Assistant entity) {
+            return entity;
+        }
+
+        @Override
+        public List<Assistant> findAll() {
+            return new ArrayList<>();
+        }
+
         @Override
         public Assistant findById(String id) {
             return null;
+        }
+
+        @Override
+        public void delete(String id) {
+        }
+
+        @Override
+        public Assistant update(Assistant entity) {
+            return entity;
         }
     }
 }

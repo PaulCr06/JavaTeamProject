@@ -142,4 +142,18 @@
     "staffId" : "t2",
     "managing" : "Course"
   } ]
+},
+{
+  "id" : "c1",
+  "title" : "Introduction to Programming",
+  "credits" : 6,
+  "departmentId" : "dep1",
+  "roomId" : "r1"
+},
+{
+  "id" : "c3",
+  "title" : "Database Systems",
+  "credits" : 5,
+  "departmentId" : "dep3",
+  "roomId" : "r3"
 } ]
