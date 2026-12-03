@@ -2,22 +2,43 @@ package com.example.demo.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Transient;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+
+
 @Entity
+@Table(name = "courses")
 public class Course implements Identifiable<String> {
 
     @Id
     private String id;
     private String title;
     private int credits;
+
+    @Column(name = "department_id")
     private String departmentId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Department department;
+
+    @Column(name = "room_id")
     private String roomId;
-    @Transient
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "room_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Room room;
+
+    @OneToMany(mappedBy = "course", fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<Enrollment> enrollments = new ArrayList<>();
-    @Transient
+
+    @OneToMany(mappedBy = "course", fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<TeachingAssignment> assignments = new ArrayList<>();
 
     public Course(){}

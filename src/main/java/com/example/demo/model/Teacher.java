@@ -1,12 +1,25 @@
 package com.example.demo.model;
 
 import jakarta.persistence.Entity;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import java.time.LocalDate;
+
+
 @Entity
+@Table(name = "teachers")
 public class Teacher extends Staff {
+
     private String title;
+
+    @Column(name = "department_id")
     private String departmentId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Department department;
+
     private String email;
     private LocalDate hireDate;
 

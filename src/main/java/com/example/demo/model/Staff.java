@@ -1,18 +1,22 @@
 package com.example.demo.model;
 
 import jakarta.persistence.*;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+
 @Entity
+@Table(name = "staff")
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Staff implements Identifiable<String> {
-
 
     @Id
     private String id;
     private String name;
-    @Transient
+
+    @OneToMany(mappedBy = "staff", fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<TeachingAssignment> assignments = new ArrayList<>();
 
 

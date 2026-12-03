@@ -2,18 +2,22 @@ package com.example.demo.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Transient;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
+
 @Entity
+@Table(name = "students")
 public class Student implements Identifiable<String> {
 
     @Id
     private String id;
     private String name;
-    @Transient
+
+    @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<Enrollment> enrollments = new ArrayList<>();
     private LocalDate birthDate;
     private String email;

@@ -2,16 +2,37 @@ package com.example.demo.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import java.time.LocalDate;
+
+
 @Entity
+@Table(name = "enrollments")
 public class Enrollment implements Identifiable<String> {
 
     @Id
     private String id;
+
+    @Column(name = "student_id")
     private String studentId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "student_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Student student;
+
+    @Column(name = "course_id")
     private String courseId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Course course;
+
+    @Enumerated(EnumType.STRING)
     private Grade grade;
+
     private LocalDate enrollmentDate;
 
     public Enrollment(){}

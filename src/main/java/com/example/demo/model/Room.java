@@ -2,18 +2,23 @@ package com.example.demo.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Transient;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+
+
 @Entity
+@Table(name = "rooms")
 public class Room implements Identifiable<String>{
 
     @Id
     private String id;
     private double capacity;
     private String number;
-    @Transient
+
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<Course> courses = new ArrayList<>();
 
     public Room() {}

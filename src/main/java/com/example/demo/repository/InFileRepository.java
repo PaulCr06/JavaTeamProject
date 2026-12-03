@@ -4,6 +4,7 @@ import com.example.demo.model.Identifiable;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 
 import java.io.File;
 import java.io.IOException;
@@ -30,6 +31,7 @@ public abstract class InFileRepository<T extends Identifiable<ID>, ID> implement
         this.entityClass = entityClass;
         this.idPrefix = idPrefix != null ? idPrefix : "";
         this.objectMapper = new ObjectMapper();
+        this.objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         this.objectMapper.registerModule(new JavaTimeModule());
         this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT); // pretty-print
 

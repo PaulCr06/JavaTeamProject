@@ -2,14 +2,33 @@ package com.example.demo.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 @Entity
+@Table(name = "teaching_assignments")
 public class TeachingAssignment implements Identifiable<String> {
 
     @Id
     private String id;
+
+    @Column(name = "course_id")
     private String courseId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Course course;
+
+    @Column(name = "staff_id")
     private String staffId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "staff_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Staff staff;
+
+    @Enumerated(EnumType.STRING)
     private ManagingType managing;
 
     public TeachingAssignment(){}
