@@ -2,6 +2,7 @@ package com.example.demo.repository;
 
 import com.example.demo.model.Identifiable;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.HashSet;
@@ -10,17 +11,17 @@ import java.util.Set;
 
 public abstract class DBRepository<T extends Identifiable<ID>, ID> implements CrudRepository<T, ID> {
 
-    private final EntityManager entityManager;
+    @PersistenceContext
+    private EntityManager entityManager;
     private final TransactionTemplate transactionTemplate;
     private final Class<T> entityClass;
     private final String idPrefix;
 
-    public DBRepository(Class<T> entityClass, EntityManager entityManager, TransactionTemplate transactionTemplate) {
-        this(entityManager, transactionTemplate, entityClass, "");
+    public DBRepository(Class<T> entityClass, TransactionTemplate transactionTemplate) {
+        this(transactionTemplate, entityClass, "");
     }
 
-    public DBRepository(EntityManager entityManager, TransactionTemplate transactionTemplate, Class<T> entityClass, String idPrefix) {
-        this.entityManager = entityManager;
+    public DBRepository(TransactionTemplate transactionTemplate, Class<T> entityClass, String idPrefix) {
         this.transactionTemplate = transactionTemplate;
         this.entityClass = entityClass;
         this.idPrefix = idPrefix != null ? idPrefix : "";
