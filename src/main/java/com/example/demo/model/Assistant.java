@@ -1,6 +1,7 @@
 package com.example.demo.model;
 
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.persistence.*;
 
 @Entity
@@ -8,6 +9,7 @@ import jakarta.persistence.*;
 public class Assistant extends Staff {
 
     @Enumerated(EnumType.STRING)
+    @NotBlank(message = "Role is mandatory")
     private Roles role;
 
 

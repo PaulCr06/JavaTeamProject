@@ -2,6 +2,8 @@ package com.example.demo.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
@@ -13,6 +15,7 @@ public class TeachingAssignment implements Identifiable<String> {
     private String id;
 
     @Column(name = "course_id")
+    @NotBlank (message = "Course ID must not be empty.")
     private String courseId;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -21,6 +24,7 @@ public class TeachingAssignment implements Identifiable<String> {
     private Course course;
 
     @Column(name = "staff_id")
+    @NotBlank (message = "Staff ID must not be empty.")
     private String staffId;
 
     @ManyToOne(fetch = FetchType.LAZY)

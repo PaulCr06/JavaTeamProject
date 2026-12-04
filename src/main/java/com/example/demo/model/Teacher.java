@@ -1,6 +1,11 @@
 package com.example.demo.model;
 
 import jakarta.persistence.Entity;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -20,7 +25,12 @@ public class Teacher extends Staff {
     @JsonIgnore
     private Department department;
 
+    @NotBlank (message = "Email must not be empty.")
+    @Email (message = "Email should be valid.")
     private String email;
+
+    @NotNull (message = "Hire date must not be null.")
+    @PastOrPresent (message = "Hire date must be in the past or present.")
     private LocalDate hireDate;
 
     public Teacher(){

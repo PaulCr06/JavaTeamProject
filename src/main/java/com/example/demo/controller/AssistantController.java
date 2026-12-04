@@ -3,9 +3,13 @@ package com.example.demo.controller;
 import com.example.demo.model.Assistant;
 import com.example.demo.model.Roles;
 import com.example.demo.service.AssistantService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -54,17 +58,40 @@ public class AssistantController {
     }
 
     @PostMapping("/assistant")
-    public String saveAssistant(@ModelAttribute Assistant assistant) {
-        assistantService.saveAssistant(assistant);
+    public String saveAssistant(@Valid @ModelAttribute Assistant assistant, BindingResult bindingResult, Model model) {
+        model.addAttribute("isUpdate", false);
+        model.addAttribute("roleTypes", Roles.values());
+        if (bindingResult.hasErrors()) {
+            return "Assistant/form";
+        }
+        try {
+            assistantService.saveAssistant(assistant);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "Assistant/form";
+        }
         return "redirect:/assistant";
     }
 
     @PostMapping("/assistant/{id}")
-    public String updateAssistant(@PathVariable String id, @ModelAttribute Assistant assistant) {
-        assistant.setId(id);
-        if (assistantService.updateAssistant(assistant) == null) {
+    public String updateAssistant(@PathVariable String id,@Valid @ModelAttribute Assistant assistant,BindingResult bindingResult, Model model) {
+        model.addAttribute("isUpdate", true);
+        model.addAttribute("roleTypes", Roles.values());
+
+        if (bindingResult.hasErrors()) {
+            return "Assistant/form";
+        }
+        Assistant updatedAssistant;
+        try {
+            updatedAssistant = assistantService.updateAssistant(assistant);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "Assistant/form";
+        }
+        if (updatedAssistant == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        
         return "redirect:/assistant";
     }
 

@@ -1,7 +1,10 @@
 package com.example.demo.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.ArrayList;
@@ -14,12 +17,19 @@ public class Student implements Identifiable<String> {
 
     @Id
     private String id;
+    @NotBlank (message = "Student name must not be empty.")
     private String name;
 
     @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
     @JsonIgnore
     private List<Enrollment> enrollments = new ArrayList<>();
+    
+    @NotNull(message = "Please select a birth date")
+    @Past(message = "Birth date must be in the past")
     private LocalDate birthDate;
+
+    @NotBlank (message = "Student email must not be empty.")
+    @Email (message = "Student email must be a valid email address.")
     private String email;
 
     public Student(){}

@@ -1,6 +1,7 @@
 package com.example.demo.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +12,10 @@ import java.util.List;
 public class University implements Identifiable<String> {
     @Id
     private String id;
+    @NotBlank (message = "University name must not be empty.")
     private String name;
+    @NotBlank (message = "University city must not be empty.")
+    
     private String city;
 
     @OneToMany(fetch = FetchType.LAZY)

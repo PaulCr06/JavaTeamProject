@@ -2,6 +2,9 @@ package com.example.demo.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.ArrayList;
@@ -14,7 +17,12 @@ public class Room implements Identifiable<String>{
 
     @Id
     private String id;
+    
+    @NotBlank (message = "Room capacity must not be empty.")
+    @Positive (message = "Room capacity must be a positive number.")
     private double capacity;
+
+    @NotBlank (message = "Room number must not be empty.")
     private String number;
 
     @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)

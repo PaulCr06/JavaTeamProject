@@ -2,6 +2,8 @@ package com.example.demo.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +14,7 @@ public abstract class Staff implements Identifiable<String> {
 
     @Id
     private String id;
+    @NotBlank (message = "Staff name must not be empty.")
     private String name;
 
     @OneToMany(mappedBy = "staff", fetch = FetchType.LAZY)

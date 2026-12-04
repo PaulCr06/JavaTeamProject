@@ -7,19 +7,24 @@
 <h1 th:text="${isUpdate} ? 'Update Course' : 'Add a New Course'">Course</h1>
 
 <form th:action="${isUpdate} ? @{/courses/{id}(id=${course.id})} : @{/courses}" th:object="${course}" method="post">
+    <p th:if="${formError}" th:text="${formError}" role="alert"></p>
     <p th:if="${isUpdate}">ID: <strong th:text="${course.id}"></strong></p>
 
     <label>Title:</label>
-    <input type="text" th:field="*{title}" required /><br><br>
+    <input type="text" th:field="*{title}" required />
+    <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}" role="alert"></span><br><br>
 
     <label>Credits:</label>
-    <input type="number" th:field="*{credits}" required /><br><br>
+    <input type="number" th:field="*{credits}" required />
+    <span th:if="${#fields.hasErrors('credits')}" th:errors="*{credits}" role="alert"></span><br><br>
 
     <label>Department ID:</label>
-    <input type="text" th:field="*{departmentId}" required /><br><br>
+    <input type="text" th:field="*{departmentId}" required />
+    <span th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}" role="alert"></span><br><br>
 
     <label>Room ID:</label>
-    <input type="text" th:field="*{roomId}" required /><br><br>
+    <input type="text" th:field="*{roomId}" required />
+    <span th:if="${#fields.hasErrors('roomId')}" th:errors="*{roomId}" role="alert"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

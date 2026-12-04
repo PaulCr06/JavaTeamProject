@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,9 +16,14 @@ public class Course implements Identifiable<String> {
 
     @Id
     private String id;
+
+    @NotBlank(message = "Course title must not be empty.")
     private String title;
+
+    @Positive(message = "Credits must be a positive integer.")
     private int credits;
 
+    @NotBlank(message = "Department ID must not be empty.")
     @Column(name = "department_id")
     private String departmentId;
 
@@ -25,6 +32,7 @@ public class Course implements Identifiable<String> {
     @JsonIgnore
     private Department department;
 
+    @NotBlank(message = "Room ID must not be empty.")
     @Column(name = "room_id")
     private String roomId;
 

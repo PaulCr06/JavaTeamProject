@@ -2,6 +2,8 @@ package com.example.demo.controller;
 
 import com.example.demo.model.Course;
 import com.example.demo.service.CourseService;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -51,15 +53,38 @@ public class CourseController {
     }
 
     @PostMapping("/courses")
-    public String saveCourse(@ModelAttribute Course course) {
-        courseService.saveCourse(course);
+    public String saveCourse(@Valid @ModelAttribute Course course, BindingResult bindingResult, Model model) {
+        model.addAttribute("isUpdate", false);
+        if (bindingResult.hasErrors()) {
+            return "Course/form";
+        }
+
+        try {
+            courseService.saveCourse(course);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "Course/form";
+        }
         return "redirect:/courses";
     }
 
     @PostMapping("/courses/{id}")
-    public String updateCourse(@PathVariable String id, @ModelAttribute Course course) {
+    public String updateCourse(@PathVariable String id, @Valid @ModelAttribute Course course,
+                               BindingResult bindingResult, Model model) {
         course.setId(id);
-        if (courseService.updateCourse(course) == null) {
+        model.addAttribute("isUpdate", true);
+        if (bindingResult.hasErrors()) {
+            return "Course/form";
+        }
+
+        Course updatedCourse;
+        try {
+            updatedCourse = courseService.updateCourse(course);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "Course/form";
+        }
+        if (updatedCourse == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return "redirect:/courses";
