@@ -18,7 +18,6 @@ public class Room implements Identifiable<String>{
     @Id
     private String id;
     
-    @NotBlank (message = "Room capacity must not be empty.")
     @Positive (message = "Room capacity must be a positive number.")
     private double capacity;
 

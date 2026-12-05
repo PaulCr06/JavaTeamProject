@@ -7,16 +7,20 @@
 <h1 th:text="${isUpdate} ? 'Update Student' : 'Add a New Student'">Student</h1>
 
 <form th:action="${isUpdate} ? @{/student/{id}(id=${student.id})} : @{/student}" th:object="${student}" method="post">
+    <p th:if="${formError}" th:text="${formError}" role="alert"></p>
     <p th:if="${isUpdate}">ID: <strong th:text="${student.id}"></strong></p>
 
     <label>Name:</label>
-    <input type="text" th:field="*{name}" required /><br><br>
+    <input type="text" th:field="*{name}" required />
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" role="alert"></span><br><br>
 
     <label>Email:</label>
-    <input type="email" th:field="*{email}" required /><br><br>
+    <input type="email" th:field="*{email}" required />
+    <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" role="alert"></span><br><br>
 
     <label>Birth Date:</label>
-    <input type="date" th:field="*{birthDate}" required /><br><br>
+    <input type="date" th:field="*{birthDate}" required />
+    <span th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}" role="alert"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

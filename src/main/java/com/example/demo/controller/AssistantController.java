@@ -75,6 +75,7 @@ public class AssistantController {
 
     @PostMapping("/assistant/{id}")
     public String updateAssistant(@PathVariable String id,@Valid @ModelAttribute Assistant assistant,BindingResult bindingResult, Model model) {
+        assistant.setId(id);
         model.addAttribute("isUpdate", true);
         model.addAttribute("roleTypes", Roles.values());
 

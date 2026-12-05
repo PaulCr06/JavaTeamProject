@@ -3,6 +3,7 @@ package com.example.demo.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -33,6 +34,7 @@ public class TeachingAssignment implements Identifiable<String> {
     private Staff staff;
 
     @Enumerated(EnumType.STRING)
+    @NotNull(message = "Managing role must be selected.")
     private ManagingType managing;
 
     public TeachingAssignment(){}

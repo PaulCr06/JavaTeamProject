@@ -2,9 +2,13 @@ package com.example.demo.controller;
 
 import com.example.demo.model.Teacher;
 import com.example.demo.service.TeacherService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -51,15 +55,37 @@ public class TeacherController {
     }
 
     @PostMapping("/teacher")
-    public String saveTeacher(@ModelAttribute Teacher teacher) {
-        teacherService.saveTeacher(teacher);
+    public String saveTeacher(@Valid @ModelAttribute Teacher teacher, BindingResult bindingResult, Model model) {
+        model.addAttribute("isUpdate", false);
+        if (bindingResult.hasErrors()) {
+            return "teacher/form";
+        }
+        try {
+            teacherService.saveTeacher(teacher);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "teacher/form";
+        }
+
         return "redirect:/teacher";
     }
 
     @PostMapping("/teacher/{id}")
-    public String updateTeacher(@PathVariable String id, @ModelAttribute Teacher teacher) {
+    public String updateTeacher(@PathVariable String id, @Valid @ModelAttribute Teacher teacher,
+                                BindingResult bindingResult, Model model) {
         teacher.setId(id);
-        if (teacherService.updateTeacher(teacher) == null) {
+        model.addAttribute("isUpdate", true);
+        if (bindingResult.hasErrors()) {
+            return "teacher/form";
+        }
+        Teacher updatedTeacher;
+        try {
+            updatedTeacher = teacherService.updateTeacher(teacher);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "teacher/form";
+        }
+        if (updatedTeacher == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return "redirect:/teacher";

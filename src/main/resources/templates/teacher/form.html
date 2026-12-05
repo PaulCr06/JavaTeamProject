@@ -7,22 +7,27 @@
 <h1 th:text="${isUpdate} ? 'Update Teacher' : 'Add a New Teacher'">Teacher</h1>
 
 <form th:action="${isUpdate} ? @{/teacher/{id}(id=${teacher.id})} : @{/teacher}" th:object="${teacher}" method="post">
+    <p th:if="${formError}" th:text="${formError}" role="alert"></p>
     <p th:if="${isUpdate}">ID: <strong th:text="${teacher.id}"></strong></p>
 
     <label>Name:</label>
-    <input type="text" th:field="*{name}" required /><br><br>
+    <input type="text" th:field="*{name}" required />
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" role="alert"></span><br><br>
 
     <label>Title:</label>
     <input type="text" th:field="*{title}" required /><br><br>
 
     <label>Department ID:</label>
-    <input type="text" th:field="*{departmentId}" required /><br><br>
+    <input type="text" th:field="*{departmentId}" required />
+    <span th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}" role="alert"></span><br><br>
 
     <label>Email:</label>
-    <input type="email" th:field="*{email}" required /><br><br>
+    <input type="email" th:field="*{email}" required />
+    <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" role="alert"></span><br><br>
 
     <label>Hire Date:</label>
-    <input type="date" th:field="*{hireDate}" required /><br><br>
+    <input type="date" th:field="*{hireDate}" required />
+    <span th:if="${#fields.hasErrors('hireDate')}" th:errors="*{hireDate}" role="alert"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

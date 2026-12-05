@@ -2,8 +2,10 @@ package com.example.demo.controller;
 
 import com.example.demo.model.Student;
 import com.example.demo.service.StudentService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -51,18 +53,41 @@ public class StudentController {
     }
 
     @PostMapping("/student")
-    public String saveStudent(@ModelAttribute Student student) {
-        studentService.saveStudent(student);
+    public String saveStudent(@Valid @ModelAttribute Student student, BindingResult bindingResult, Model model) {
+        model.addAttribute("isUpdate", false);
+        if (bindingResult.hasErrors()) {
+            return "student/form";
+        }
+        try {
+            studentService.saveStudent(student);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+           return "student/form";
+        }
+
         return "redirect:/student";
     }
 
     @PostMapping("/student/{id}")
-    public String updateStudent(@PathVariable String id, @ModelAttribute Student student) {
+    public String updateStudent(@PathVariable String id, @Valid @ModelAttribute Student student,
+                                BindingResult bindingResult, Model model) {
         student.setId(id);
-        if (studentService.updateStudent(student) == null) {
+        model.addAttribute("isUpdate", true);
+        if (bindingResult.hasErrors()) {
+            return "student/form";
+        }
+        Student updatedStudent;
+        try {
+            updatedStudent = studentService.updateStudent(student);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "student/form";
+        }
+        if (updatedStudent == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return "redirect:/student";
+
     }
 
     @PostMapping("/student/{id}/delete")

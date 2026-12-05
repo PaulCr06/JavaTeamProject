@@ -1,15 +1,15 @@
 package com.example.demo.model;
 
 import jakarta.persistence.Entity;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "assistants")
 public class Assistant extends Staff {
 
     @Enumerated(EnumType.STRING)
-    @NotBlank(message = "Role is mandatory")
+    @NotNull(message = "Role is mandatory")
     private Roles role;
 
 

@@ -3,9 +3,13 @@ package com.example.demo.controller;
 import com.example.demo.model.Enrollment;
 import com.example.demo.model.Grade;
 import com.example.demo.service.EnrollmentService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -54,15 +58,39 @@ public class EnrollmentController {
     }
 
     @PostMapping("/enrollment")
-    public String saveEnrollment(@ModelAttribute Enrollment enrollment) {
-        enrollmentService.saveEnrollment(enrollment);
+    public String saveEnrollment(@Valid @ModelAttribute Enrollment enrollment, BindingResult bindingResult, Model model) {
+        model.addAttribute("isUpdate", false);
+        model.addAttribute("gradeTypes", Grade.values());
+        if (bindingResult.hasErrors()) {
+            return "enrollment/form";
+        }
+        try {
+            enrollmentService.saveEnrollment(enrollment);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "enrollment/form";
+        }
+
         return "redirect:/enrollment";
     }
 
     @PostMapping("/enrollment/{id}")
-    public String updateEnrollment(@PathVariable String id, @ModelAttribute Enrollment enrollment) {
+    public String updateEnrollment(@PathVariable String id, @Valid @ModelAttribute Enrollment enrollment,
+                                   BindingResult bindingResult, Model model) {
         enrollment.setId(id);
-        if (enrollmentService.updateEnrollment(enrollment) == null) {
+        model.addAttribute("isUpdate", true);
+        model.addAttribute("gradeTypes", Grade.values());
+        if (bindingResult.hasErrors()) {
+            return "enrollment/form";
+        }
+        Enrollment updatedEnrollment;
+        try {
+            updatedEnrollment = enrollmentService.updateEnrollment(enrollment);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "enrollment/form";
+        }
+        if (updatedEnrollment == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return "redirect:/enrollment";

@@ -3,6 +3,7 @@ package com.example.demo.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -37,8 +38,7 @@ public class Enrollment implements Identifiable<String> {
     @Enumerated(EnumType.STRING)
     private Grade grade;
 
-    @NotBlank (message = "Enrollment date must not be empty.")
-    
+    @NotNull(message = "Enrollment date must not be empty.")
     private LocalDate enrollmentDate;
 
     public Enrollment(){}

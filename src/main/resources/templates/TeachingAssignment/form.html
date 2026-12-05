@@ -7,20 +7,24 @@
 <h1 th:text="${isUpdate} ? 'Update Assignment' : 'Add a New Assignment'">Assignment</h1>
 
 <form th:action="${isUpdate} ? @{/teachingassignment/{id}(id=${teachingAssignment.id})} : @{/teachingassignment}" th:object="${teachingAssignment}" method="post">
+    <p th:if="${formError}" th:text="${formError}" role="alert"></p>
     <p th:if="${isUpdate}">ID: <strong th:text="${teachingAssignment.id}"></strong></p>
 
     <label>Course ID:</label>
-    <input type="text" th:field="*{courseId}" required /><br><br>
+    <input type="text" th:field="*{courseId}" required />
+    <span th:if="${#fields.hasErrors('courseId')}" th:errors="*{courseId}" role="alert"></span><br><br>
 
     <label>Staff ID:</label>
-    <input type="text" th:field="*{staffId}" required /><br><br>
+    <input type="text" th:field="*{staffId}" required />
+    <span th:if="${#fields.hasErrors('staffId')}" th:errors="*{staffId}" role="alert"></span><br><br>
 
     <label>Managing Role:</label>
     <select th:field="*{managing}" required>
         <option th:each="type : ${managingTypes}"
                 th:value="${type}"
                 th:text="${type}"></option>
-    </select><br><br>
+    </select>
+    <span th:if="${#fields.hasErrors('managing')}" th:errors="*{managing}" role="alert"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

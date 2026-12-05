@@ -7,10 +7,12 @@
 <h1 th:text="${isUpdate} ? 'Update Department' : 'Add a New Department'">Department</h1>
 
 <form th:action="${isUpdate} ? @{/department/{id}(id=${department.id})} : @{/department}" th:object="${department}" method="post">
+    <p th:if="${formError}" th:text="${formError}" role="alert"></p>
     <p th:if="${isUpdate}">ID: <strong th:text="${department.id}"></strong></p>
 
     <label>Name:</label>
-    <input type="text" th:field="*{name}" required /><br><br>
+    <input type="text" th:field="*{name}" required />
+    <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" role="alert"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

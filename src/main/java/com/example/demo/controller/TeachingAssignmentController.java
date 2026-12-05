@@ -3,8 +3,10 @@ package com.example.demo.controller;
 import com.example.demo.model.ManagingType;
 import com.example.demo.model.TeachingAssignment;
 import com.example.demo.service.TeachingAssignmentService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -54,15 +56,39 @@ public class TeachingAssignmentController {
     }
 
     @PostMapping("/teachingassignment")
-    public String saveAssignment(@ModelAttribute TeachingAssignment teachingAssignment) {
-        teachingAssignmentService.saveAssignment(teachingAssignment);
+    public String saveAssignment(@Valid @ModelAttribute TeachingAssignment teachingAssignment,
+                                 BindingResult bindingResult, Model model) {
+        model.addAttribute("isUpdate", false);
+        model.addAttribute("managingTypes", ManagingType.values());
+        if (bindingResult.hasErrors()) {
+            return "TeachingAssignment/form";
+        }
+        try {
+            teachingAssignmentService.saveAssignment(teachingAssignment);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "TeachingAssignment/form";
+        }
         return "redirect:/teachingassignment";
     }
 
     @PostMapping("/teachingassignment/{id}")
-    public String updateAssignment(@PathVariable String id, @ModelAttribute TeachingAssignment teachingAssignment) {
+    public String updateAssignment(@PathVariable String id, @Valid @ModelAttribute TeachingAssignment teachingAssignment,
+                                   BindingResult bindingResult, Model model) {
         teachingAssignment.setId(id);
-        if (teachingAssignmentService.updateAssignment(teachingAssignment) == null) {
+        model.addAttribute("isUpdate", true);
+        model.addAttribute("managingTypes", ManagingType.values());
+        if (bindingResult.hasErrors()) {
+            return "TeachingAssignment/form";
+        }
+        TeachingAssignment updatedAssignment;
+        try {
+            updatedAssignment = teachingAssignmentService.updateAssignment(teachingAssignment);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "TeachingAssignment/form";
+        }
+        if (updatedAssignment == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return "redirect:/teachingassignment";

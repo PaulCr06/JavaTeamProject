@@ -2,9 +2,11 @@ package com.example.demo.controller;
 
 import com.example.demo.model.University;
 import com.example.demo.service.UniversityService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -51,15 +53,36 @@ public class UniversityController {
     }
 
     @PostMapping("/university")
-    public String saveUniversity(@ModelAttribute University university) {
-        universityService.saveUniversity(university);
+    public String saveUniversity(@Valid @ModelAttribute University university, BindingResult bindingResult, Model model) {
+        model.addAttribute("isUpdate", false);
+        if (bindingResult.hasErrors()) {
+            return "University/form";
+        }
+        try {
+            universityService.saveUniversity(university);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "University/form";
+        }
         return "redirect:/university";
     }
 
     @PostMapping("/university/{id}")
-    public String updateUniversity(@PathVariable String id, @ModelAttribute University university) {
+    public String updateUniversity(@PathVariable String id, @Valid @ModelAttribute University university,
+                                   BindingResult bindingResult, Model model) {
         university.setId(id);
-        if (universityService.updateUniversity(university) == null) {
+        model.addAttribute("isUpdate", true);
+        if (bindingResult.hasErrors()) {
+            return "University/form";
+        }
+        University updatedUniversity;
+        try {
+            updatedUniversity = universityService.updateUniversity(university);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "University/form";
+        }
+        if (updatedUniversity == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return "redirect:/university";

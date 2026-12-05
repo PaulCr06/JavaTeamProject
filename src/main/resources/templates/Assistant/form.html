@@ -19,7 +19,8 @@
         <option th:each="type : ${roleTypes}"
                 th:value="${type}"
                 th:text="${type}"></option>
-    </select><br><br>
+    </select>
+    <span th:if="${#fields.hasErrors('role')}" th:errors="*{role}" role="alert"></span><br><br>
 
     <button type="submit">Save</button>
 </form>

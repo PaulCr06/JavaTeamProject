@@ -18,6 +18,7 @@ public class Teacher extends Staff {
     private String title;
 
     @Column(name = "department_id")
+    @NotBlank(message = "Department ID must not be empty.")
     private String departmentId;
 
     @ManyToOne(fetch = FetchType.LAZY)

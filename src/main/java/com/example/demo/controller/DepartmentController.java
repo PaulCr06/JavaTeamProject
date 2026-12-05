@@ -2,9 +2,11 @@ package com.example.demo.controller;
 
 import com.example.demo.model.Department;
 import com.example.demo.service.DepartmentService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -51,18 +53,41 @@ public class DepartmentController {
     }
 
     @PostMapping("/department")
-    public String saveDepartment(@ModelAttribute Department department) {
-        departmentService.saveDepartment(department);
+    public String saveDepartment(@Valid @ModelAttribute Department department, BindingResult bindingResult, Model model) {
+        model.addAttribute("isUpdate", false);
+        if (bindingResult.hasErrors()) {
+            return "Department/form";
+        }
+
+        try {
+            departmentService.saveDepartment(department);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "Department/form";
+        }
+
         return "redirect:/department";
     }
 
     @PostMapping("/department/{id}")
-    public String updateDepartment(@PathVariable String id, @ModelAttribute Department department) {
+    public String updateDepartment(@PathVariable String id, @Valid @ModelAttribute Department department, BindingResult bindingResult, Model model) {
         department.setId(id);
-        if (departmentService.updateDepartment(department) == null) {
+        model.addAttribute("isUpdate", true);
+        if (bindingResult.hasErrors()) {
+            return "Department/form";
+        }
+        Department updateDepartment;
+        try {
+            updateDepartment = departmentService.updateDepartment(department);
+        } catch (ResponseStatusException e) {
+            model.addAttribute("formError", e.getReason());
+            return "Department/form";
+        }
+        if (updateDepartment == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return "redirect:/department";
+
     }
 
     @PostMapping("/department/{id}/delete")
