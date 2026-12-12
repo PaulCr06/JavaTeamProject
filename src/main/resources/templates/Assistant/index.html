@@ -8,6 +8,32 @@
 <a th:href="@{/assistant/new}">Add a new assistant</a>
 <br><br>
 
+<form th:action="@{/assistant}" method="get">
+    <label>Name <input type="text" name="nameFilter" th:value="${nameFilter}"></label>
+    <label>Role
+        <select name="roleFilter">
+            <option value="" th:selected="${roleFilter == ''}">All roles</option>
+            <option th:each="role : ${roleTypes}" th:value="${role}" th:text="${role}"
+                    th:selected="${roleFilter == role.name()}"></option>
+        </select>
+    </label>
+    <label>Sort by
+        <select name="sort">
+            <option value="name" th:selected="${sort == 'name'}">Name</option>
+            <option value="role" th:selected="${sort == 'role'}">Role</option>
+        </select>
+    </label>
+    <label>Direction
+        <select name="direction">
+            <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+            <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+        </select>
+    </label>
+    <button type="submit">Apply</button>
+    <a th:href="@{/assistant}">Reset</a>
+</form>
+<br>
+
 <table border="1">
     <thead>
     <tr>

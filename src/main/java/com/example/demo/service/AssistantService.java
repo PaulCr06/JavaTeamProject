@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class AssistantService {
@@ -57,6 +59,16 @@ public class AssistantService {
 
     public List<Assistant> getAllAssistants() {
         return assistantRepository.findAll();
+    }
+
+    public ListQuery.Result<Assistant> searchAssistants(String nameFilter, String roleFilter, String sort,
+                                                        String direction) {
+        Map<String, Comparator<Assistant>> sortOptions = Map.of(
+                "name", Comparator.comparing(Assistant::getName, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)),
+                "role", Comparator.comparing(item -> item.getRole() == null ? "" : item.getRole().name()));
+        return ListQuery.apply(getAllAssistants(), sort, direction, "name", sortOptions,
+                item -> ListQuery.contains(item.getName(), nameFilter)
+                        && ListQuery.contains(item.getRole() == null ? null : item.getRole().name(), roleFilter));
     }
 
     public Assistant getAssistantById(String id) {

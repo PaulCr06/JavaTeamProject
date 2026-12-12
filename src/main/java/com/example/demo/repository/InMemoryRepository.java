@@ -19,15 +19,6 @@ public abstract class InMemoryRepository<T extends Identifiable<ID>, ID> impleme
         this.idPrefix = idPrefix != null ? idPrefix : "";
     }
 
-    protected void validateId(ID id) {
-        if (id == null) {
-            throw new IllegalArgumentException("ID must not be null.");
-        }
-        if (id instanceof String str && str.trim().isEmpty()) {
-            throw new IllegalArgumentException("ID must not be empty.");
-        }
-    }
-
     @Override
     @SuppressWarnings("unchecked")
     public ID generateNextId() {
@@ -66,7 +57,6 @@ public abstract class InMemoryRepository<T extends Identifiable<ID>, ID> impleme
         if (entity.getId() == null || (entity.getId() instanceof String str && str.trim().isEmpty())) {
             entity.setId(generateNextId());
         } else {
-            validateId(entity.getId());
             if (repositoryMap.containsKey(entity.getId())) {
                 throw new IllegalArgumentException("Entity with ID '" + entity.getId() + "' already exists.");
             }

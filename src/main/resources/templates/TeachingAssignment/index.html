@@ -8,6 +8,26 @@
 <a th:href="@{/teachingassignment/new}">Add a new assignment</a>
 <br><br>
 
+<form th:action="@{/teachingassignment}" method="get">
+    <label>Course ID <input type="text" name="courseFilter" th:value="${courseFilter}"></label>
+    <label>Staff ID <input type="text" name="staffFilter" th:value="${staffFilter}"></label>
+    <label>Sort by
+        <select name="sort">
+            <option value="courseId" th:selected="${sort == 'courseId'}">Course ID</option>
+            <option value="staffId" th:selected="${sort == 'staffId'}">Staff ID</option>
+        </select>
+    </label>
+    <label>Direction
+        <select name="direction">
+            <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+            <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+        </select>
+    </label>
+    <button type="submit">Apply</button>
+    <a th:href="@{/teachingassignment}">Reset</a>
+</form>
+<br>
+
 <table border="1">
     <thead>
     <tr>

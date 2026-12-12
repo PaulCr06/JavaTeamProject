@@ -19,8 +19,17 @@ public class CourseController {
     }
 
     @GetMapping("/courses")
-    public String getAllCourses(Model model) {
-        model.addAttribute("courses", courseService.getAllCourses());
+    public String getAllCourses(@RequestParam(defaultValue = "") String titleFilter,
+                                @RequestParam(defaultValue = "") String departmentFilter,
+                                @RequestParam(defaultValue = "title") String sort,
+                                @RequestParam(defaultValue = "asc") String direction,
+                                Model model) {
+        var result = courseService.searchCourses(titleFilter, departmentFilter, sort, direction);
+        model.addAttribute("courses", result.items());
+        model.addAttribute("titleFilter", titleFilter);
+        model.addAttribute("departmentFilter", departmentFilter);
+        model.addAttribute("sort", result.sort());
+        model.addAttribute("direction", result.direction());
         return "Course/index";
     }
 

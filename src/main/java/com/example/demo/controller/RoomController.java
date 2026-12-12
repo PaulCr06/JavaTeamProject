@@ -19,8 +19,17 @@ public class RoomController {
     }
 
     @GetMapping("/room")
-    public String getAllRooms(Model model) {
-        model.addAttribute("rooms", roomService.getRooms());
+    public String getAllRooms(@RequestParam(defaultValue = "") String numberFilter,
+                              @RequestParam(required = false) Double capacityFilter,
+                              @RequestParam(defaultValue = "number") String sort,
+                              @RequestParam(defaultValue = "asc") String direction,
+                              Model model) {
+        var result = roomService.searchRooms(numberFilter, capacityFilter, sort, direction);
+        model.addAttribute("rooms", result.items());
+        model.addAttribute("numberFilter", numberFilter);
+        model.addAttribute("capacityFilter", capacityFilter);
+        model.addAttribute("sort", result.sort());
+        model.addAttribute("direction", result.direction());
         return "Room/index";
     }
 

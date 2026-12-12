@@ -10,7 +10,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class StudentService {
@@ -73,6 +75,17 @@ public class StudentService {
             student.setEnrollments(studentEnrollments);
         }
         return students;
+    }
+
+    public ListQuery.Result<Student> searchStudents(String nameFilter, String emailFilter, String sort,
+                                                    String direction) {
+        Map<String, Comparator<Student>> sortOptions = Map.of(
+                "name", Comparator.comparing(Student::getName, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)),
+                "birthDate", Comparator.comparing(Student::getBirthDate,
+                        Comparator.nullsFirst(Comparator.naturalOrder())));
+        return ListQuery.apply(findAllStudents(), sort, direction, "name", sortOptions,
+                item -> ListQuery.contains(item.getName(), nameFilter)
+                        && ListQuery.contains(item.getEmail(), emailFilter));
     }
 
     public void deleteStudent(String id) {

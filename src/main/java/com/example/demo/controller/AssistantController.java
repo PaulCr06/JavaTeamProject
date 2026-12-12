@@ -22,8 +22,18 @@ public class AssistantController {
     }
 
     @GetMapping("/assistant")
-    public String getAllAssistants(Model model) {
-        model.addAttribute("assistants", assistantService.getAllAssistants());
+    public String getAllAssistants(@RequestParam(defaultValue = "") String nameFilter,
+                                   @RequestParam(defaultValue = "") String roleFilter,
+                                   @RequestParam(defaultValue = "name") String sort,
+                                   @RequestParam(defaultValue = "asc") String direction,
+                                   Model model) {
+        var result = assistantService.searchAssistants(nameFilter, roleFilter, sort, direction);
+        model.addAttribute("assistants", result.items());
+        model.addAttribute("nameFilter", nameFilter);
+        model.addAttribute("roleFilter", roleFilter);
+        model.addAttribute("roleTypes", Roles.values());
+        model.addAttribute("sort", result.sort());
+        model.addAttribute("direction", result.direction());
         return "Assistant/index";
     }
 

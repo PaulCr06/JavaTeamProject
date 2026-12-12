@@ -13,7 +13,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class EnrollmentService {
@@ -145,6 +147,17 @@ public class EnrollmentService {
 
     public List<Enrollment> getAllEnrollments() {
         return enrollmentRepository.findAll();
+    }
+
+    public ListQuery.Result<Enrollment> searchEnrollments(String studentFilter, String courseFilter, String sort,
+                                                           String direction) {
+        Map<String, Comparator<Enrollment>> sortOptions = Map.of(
+                "enrollmentDate", Comparator.comparing(Enrollment::getEnrollmentDate,
+                        Comparator.nullsFirst(Comparator.naturalOrder())),
+                "grade", Comparator.comparing(item -> item.getGrade() == null ? "" : item.getGrade().name()));
+        return ListQuery.apply(getAllEnrollments(), sort, direction, "enrollmentDate", sortOptions,
+                item -> ListQuery.contains(item.getStudentId(), studentFilter)
+                        && ListQuery.contains(item.getCourseId(), courseFilter));
     }
 
     public Enrollment getEnrollmentById(String id) {

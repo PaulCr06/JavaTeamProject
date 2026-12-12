@@ -21,8 +21,17 @@ public class TeacherController {
     }
 
     @GetMapping("/teacher")
-    public String getAllTeachers(Model model) {
-        model.addAttribute("teachers", teacherService.findAllTeachers());
+    public String getAllTeachers(@RequestParam(defaultValue = "") String nameFilter,
+                                 @RequestParam(defaultValue = "") String emailFilter,
+                                 @RequestParam(defaultValue = "name") String sort,
+                                 @RequestParam(defaultValue = "asc") String direction,
+                                 Model model) {
+        var result = teacherService.searchTeachers(nameFilter, emailFilter, sort, direction);
+        model.addAttribute("teachers", result.items());
+        model.addAttribute("nameFilter", nameFilter);
+        model.addAttribute("emailFilter", emailFilter);
+        model.addAttribute("sort", result.sort());
+        model.addAttribute("direction", result.direction());
         return "teacher/index";
     }
 

@@ -8,6 +8,26 @@
 <a th:href="@{/department/new}">Add a new department</a>
 <br><br>
 
+<form th:action="@{/department}" method="get">
+    <label>Name <input type="text" name="nameFilter" th:value="${nameFilter}"></label>
+    <label>ID <input type="text" name="idFilter" th:value="${idFilter}"></label>
+    <label>Sort by
+        <select name="sort">
+            <option value="name" th:selected="${sort == 'name'}">Name</option>
+            <option value="id" th:selected="${sort == 'id'}">ID</option>
+        </select>
+    </label>
+    <label>Direction
+        <select name="direction">
+            <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+            <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+        </select>
+    </label>
+    <button type="submit">Apply</button>
+    <a th:href="@{/department}">Reset</a>
+</form>
+<br>
+
 <table border="1">
     <thead>
     <tr>

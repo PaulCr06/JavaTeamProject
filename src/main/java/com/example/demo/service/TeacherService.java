@@ -11,7 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class TeacherService {
@@ -90,6 +92,16 @@ public class TeacherService {
 
     public List<Teacher> findAllTeachers() {
         return teacherRepository.findAll();
+    }
+
+    public ListQuery.Result<Teacher> searchTeachers(String nameFilter, String emailFilter, String sort,
+                                                    String direction) {
+        Map<String, Comparator<Teacher>> sortOptions = Map.of(
+                "name", Comparator.comparing(Teacher::getName, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)),
+                "title", Comparator.comparing(Teacher::getTitle, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)));
+        return ListQuery.apply(findAllTeachers(), sort, direction, "name", sortOptions,
+                item -> ListQuery.contains(item.getName(), nameFilter)
+                        && ListQuery.contains(item.getEmail(), emailFilter));
     }
 
     public Teacher getTeacherById(String id) {

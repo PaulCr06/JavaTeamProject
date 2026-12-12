@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class TeachingAssignmentService {
@@ -124,6 +126,18 @@ public class TeachingAssignmentService {
 
     public List<TeachingAssignment> getAllAssignments() {
         return assignmentRepository.findAll();
+    }
+
+    public ListQuery.Result<TeachingAssignment> searchAssignments(String courseFilter, String staffFilter,
+                                                                   String sort, String direction) {
+        Map<String, Comparator<TeachingAssignment>> sortOptions = Map.of(
+                "courseId", Comparator.comparing(TeachingAssignment::getCourseId,
+                        Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)),
+                "staffId", Comparator.comparing(TeachingAssignment::getStaffId,
+                        Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)));
+        return ListQuery.apply(getAllAssignments(), sort, direction, "courseId", sortOptions,
+                item -> ListQuery.contains(item.getCourseId(), courseFilter)
+                        && ListQuery.contains(item.getStaffId(), staffFilter));
     }
 
     public TeachingAssignment getAssignmentById(String id) {

@@ -19,8 +19,17 @@ public class UniversityController {
     }
 
     @GetMapping("/university")
-    public String getAllUniversities(Model model) {
-        model.addAttribute("universities", universityService.getAllUniversity());
+    public String getAllUniversities(@RequestParam(defaultValue = "") String nameFilter,
+                                    @RequestParam(defaultValue = "") String cityFilter,
+                                    @RequestParam(defaultValue = "name") String sort,
+                                    @RequestParam(defaultValue = "asc") String direction,
+                                    Model model) {
+        var result = universityService.searchUniversities(nameFilter, cityFilter, sort, direction);
+        model.addAttribute("universities", result.items());
+        model.addAttribute("nameFilter", nameFilter);
+        model.addAttribute("cityFilter", cityFilter);
+        model.addAttribute("sort", result.sort());
+        model.addAttribute("direction", result.direction());
         return "University/index";
     }
 

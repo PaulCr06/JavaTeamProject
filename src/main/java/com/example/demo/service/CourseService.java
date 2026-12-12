@@ -15,7 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class CourseService {
@@ -195,6 +197,16 @@ public class CourseService {
 
     public List<Course> getAllCourses() {
         return courseRepository != null ? courseRepository.findAll() : new ArrayList<>();
+    }
+
+    public ListQuery.Result<Course> searchCourses(String titleFilter, String departmentFilter, String sort,
+                                                  String direction) {
+        Map<String, Comparator<Course>> sortOptions = Map.of(
+                "title", Comparator.comparing(Course::getTitle, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)),
+                "credits", Comparator.comparingInt(Course::getCredits));
+        return ListQuery.apply(getAllCourses(), sort, direction, "title", sortOptions,
+                item -> ListQuery.contains(item.getTitle(), titleFilter)
+                        && ListQuery.contains(item.getDepartmentId(), departmentFilter));
     }
 
     public void deleteCourse(String id) {

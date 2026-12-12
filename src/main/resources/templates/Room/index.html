@@ -8,6 +8,26 @@
 <a th:href="@{/room/new}">Add a new room</a>
 <br><br>
 
+<form th:action="@{/room}" method="get">
+    <label>Number <input type="text" name="numberFilter" th:value="${numberFilter}"></label>
+    <label>Capacity <input type="number" step="any" min="0" name="capacityFilter" th:value="${capacityFilter}"></label>
+    <label>Sort by
+        <select name="sort">
+            <option value="number" th:selected="${sort == 'number'}">Number</option>
+            <option value="capacity" th:selected="${sort == 'capacity'}">Capacity</option>
+        </select>
+    </label>
+    <label>Direction
+        <select name="direction">
+            <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+            <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+        </select>
+    </label>
+    <button type="submit">Apply</button>
+    <a th:href="@{/room}">Reset</a>
+</form>
+<br>
+
 <table border="1">
     <thead>
     <tr>

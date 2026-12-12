@@ -19,8 +19,17 @@ public class DepartmentController {
     }
 
     @GetMapping("/department")
-    public String getAllDepartments(Model model) {
-        model.addAttribute("departments", departmentService.getAllDepartments());
+    public String getAllDepartments(@RequestParam(defaultValue = "") String nameFilter,
+                                    @RequestParam(defaultValue = "") String idFilter,
+                                    @RequestParam(defaultValue = "name") String sort,
+                                    @RequestParam(defaultValue = "asc") String direction,
+                                    Model model) {
+        var result = departmentService.searchDepartments(nameFilter, idFilter, sort, direction);
+        model.addAttribute("departments", result.items());
+        model.addAttribute("nameFilter", nameFilter);
+        model.addAttribute("idFilter", idFilter);
+        model.addAttribute("sort", result.sort());
+        model.addAttribute("direction", result.direction());
         return "Department/index";
     }
 

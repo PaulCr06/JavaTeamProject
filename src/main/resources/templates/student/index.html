@@ -8,6 +8,26 @@
 <a th:href="@{/student/new}">Add a new student</a>
 <br><br>
 
+<form th:action="@{/student}" method="get">
+    <label>Name <input type="text" name="nameFilter" th:value="${nameFilter}"></label>
+    <label>Email <input type="text" name="emailFilter" th:value="${emailFilter}"></label>
+    <label>Sort by
+        <select name="sort">
+            <option value="name" th:selected="${sort == 'name'}">Name</option>
+            <option value="birthDate" th:selected="${sort == 'birthDate'}">Birth date</option>
+        </select>
+    </label>
+    <label>Direction
+        <select name="direction">
+            <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+            <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+        </select>
+    </label>
+    <button type="submit">Apply</button>
+    <a th:href="@{/student}">Reset</a>
+</form>
+<br>
+
 <table border="1">
     <thead>
     <tr>

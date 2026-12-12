@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class UniversityService {
@@ -81,6 +83,17 @@ public class UniversityService {
 
     public List<University> getAllUniversity() {
         return universityRepository.findAll();
+    }
+
+    public ListQuery.Result<University> searchUniversities(String nameFilter, String cityFilter, String sort,
+                                                           String direction) {
+        Map<String, Comparator<University>> sortOptions = Map.of(
+                "name", Comparator.comparing(University::getName,
+                        Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)),
+                "city", Comparator.comparing(University::getCity, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)));
+        return ListQuery.apply(getAllUniversity(), sort, direction, "name", sortOptions,
+                item -> ListQuery.contains(item.getName(), nameFilter)
+                        && ListQuery.contains(item.getCity(), cityFilter));
     }
 
     public University getUniversityById(String id) {

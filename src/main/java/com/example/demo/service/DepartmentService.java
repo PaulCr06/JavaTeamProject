@@ -11,7 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class DepartmentService {
@@ -56,6 +58,16 @@ public class DepartmentService {
 
     public List<Department> getAllDepartments() {
         return departmentRepository.findAll();
+    }
+
+    public ListQuery.Result<Department> searchDepartments(String nameFilter, String idFilter, String sort,
+                                                          String direction) {
+        Map<String, Comparator<Department>> sortOptions = Map.of(
+                "name", Comparator.comparing(Department::getName, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)),
+                "id", Comparator.comparing(Department::getId, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)));
+        return ListQuery.apply(getAllDepartments(), sort, direction, "name", sortOptions,
+                item -> ListQuery.contains(item.getName(), nameFilter)
+                        && ListQuery.contains(item.getId(), idFilter));
     }
 
     public Department saveDepartment(Department department) {

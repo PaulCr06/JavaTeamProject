@@ -8,6 +8,26 @@
 <a th:href="@{/enrollment/new}">Add a new enrollment</a>
 <br><br>
 
+<form th:action="@{/enrollment}" method="get">
+  <label>Student ID <input type="text" name="studentFilter" th:value="${studentFilter}"></label>
+  <label>Course ID <input type="text" name="courseFilter" th:value="${courseFilter}"></label>
+  <label>Sort by
+    <select name="sort">
+      <option value="enrollmentDate" th:selected="${sort == 'enrollmentDate'}">Enrollment date</option>
+      <option value="grade" th:selected="${sort == 'grade'}">Grade</option>
+    </select>
+  </label>
+  <label>Direction
+    <select name="direction">
+      <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+      <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+    </select>
+  </label>
+  <button type="submit">Apply</button>
+  <a th:href="@{/enrollment}">Reset</a>
+</form>
+<br>
+
 <table border="1">
   <thead>
   <tr>

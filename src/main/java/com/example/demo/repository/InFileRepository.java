@@ -119,11 +119,10 @@ public abstract class InFileRepository<T extends Identifiable<ID>, ID> implement
             throw new IllegalArgumentException("Entity must not be null.");
         }
 
-        loadFromFile();
         if (entity.getId() == null || (entity.getId() instanceof String str && str.trim().isEmpty())) {
             entity.setId(generateNextId());
         } else {
-            validateId(entity.getId());
+            loadFromFile();
             if (repositoryMap.containsKey(entity.getId())) {
                 throw new IllegalArgumentException("Entity with ID '" + entity.getId() + "' already exists.");
             }

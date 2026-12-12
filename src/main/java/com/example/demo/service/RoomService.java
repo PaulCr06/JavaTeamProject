@@ -10,7 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class RoomService {
@@ -43,6 +45,16 @@ public class RoomService {
 
     public List<Room> getRooms() {
         return roomRepository.findAll();
+    }
+
+    public ListQuery.Result<Room> searchRooms(String numberFilter, Double capacityFilter, String sort,
+                                              String direction) {
+        Map<String, Comparator<Room>> sortOptions = Map.of(
+                "number", Comparator.comparing(Room::getNumber, Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)),
+                "capacity", Comparator.comparingDouble(Room::getCapacity));
+        return ListQuery.apply(getRooms(), sort, direction, "number", sortOptions,
+                item -> ListQuery.contains(item.getNumber(), numberFilter)
+                        && (capacityFilter == null || Double.compare(item.getCapacity(), capacityFilter) == 0));
     }
 
     public Room saveRoom(Room room) {

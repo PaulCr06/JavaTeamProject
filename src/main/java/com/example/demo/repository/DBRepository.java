@@ -107,7 +107,6 @@ public abstract class DBRepository<T extends Identifiable<ID>, ID> implements Cr
             if (entity.getId() == null || (entity.getId() instanceof String str && str.trim().isEmpty())) {
                 entity.setId(generateNextId());
             } else {
-                validateId(entity.getId());
                 if (entityManager.find(entityClass, entity.getId()) != null) {
                     throw new IllegalArgumentException("Entity with ID '" + entity.getId() + "' already exists.");
                 }
