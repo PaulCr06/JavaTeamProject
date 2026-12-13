@@ -37,8 +37,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Profile({"memory", "mysql"})
 public class SampleDataLoader implements ApplicationRunner {
+    private final StorageModeManager storageModeManager;
     private final ObjectMapper objectMapper;
     private final ObjectProvider<TransactionTemplate> transactionTemplates;
     private final AssistantRepository assistantRepository;
@@ -52,6 +52,7 @@ public class SampleDataLoader implements ApplicationRunner {
     private final UniversityRepository universityRepository;
 
     public SampleDataLoader(
+            StorageModeManager storageModeManager,
             ObjectMapper objectMapper,
             ObjectProvider<TransactionTemplate> transactionTemplates,
             AssistantRepository assistantRepository,
@@ -63,6 +64,7 @@ public class SampleDataLoader implements ApplicationRunner {
             TeacherRepository teacherRepository,
             TeachingAssignmentRepository teachingAssignmentRepository,
             UniversityRepository universityRepository) {
+        this.storageModeManager = storageModeManager;
         this.objectMapper = objectMapper;
         this.transactionTemplates = transactionTemplates;
         this.assistantRepository = assistantRepository;
@@ -78,19 +80,29 @@ public class SampleDataLoader implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws IOException {
-        TransactionTemplate transactionTemplate = transactionTemplates.getIfAvailable();
-        if (transactionTemplate == null) {
+        StorageMode initialMode = storageModeManager.getCurrentMode();
+        try {
+            storageModeManager.setCurrentMode(StorageMode.MEMORY);
             loadSampleDataIfEmpty();
-            return;
-        }
 
-        transactionTemplate.executeWithoutResult(status -> {
-            try {
-                loadSampleDataIfEmpty();
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
+            if (storageModeManager.isMysqlAvailable()) {
+                storageModeManager.setCurrentMode(StorageMode.MYSQL);
+                TransactionTemplate transactionTemplate = transactionTemplates.getIfAvailable();
+                if (transactionTemplate != null) {
+                    transactionTemplate.executeWithoutResult(status -> {
+                        try {
+                            loadSampleDataIfEmpty();
+                        } catch (IOException e) {
+                            throw new UncheckedIOException(e);
+                        }
+                    });
+                } else {
+                    loadSampleDataIfEmpty();
+                }
             }
-        });
+        } finally {
+            storageModeManager.setCurrentMode(initialMode);
+        }
     }
 
     private void loadSampleDataIfEmpty() throws IOException {

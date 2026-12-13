@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@Profile("memory")
 public class MemoryAssistantRepository extends InMemoryRepository<Assistant, String> implements AssistantRepository {
 
     public MemoryAssistantRepository() {

@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@Profile("file")
 public class FileTeacherRepository extends InFileRepository<Teacher, String> implements TeacherRepository {
 
     public FileTeacherRepository() {
