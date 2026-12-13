@@ -1,56 +1,116 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Course Details</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Course Details - UniManage')}"></head>
 <body>
-<h1>Course Details</h1>
 
-<p>ID: <span th:text="${course.id}"></span></p>
-<p>Title: <span th:text="${course.title}"></span></p>
-<p>Credits: <span th:text="${course.credits}"></span></p>
-<p>Department ID: <span th:text="${course.departmentId}"></span></p>
-<p>Room ID: <span th:text="${course.roomId}"></span></p>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<h2>Enrollments</h2>
-<table border="1">
-    <thead>
-    <tr>
-        <th>Enrollment ID</th>
-        <th>Student ID</th>
-        <th>Grade</th>
-        <th>Enrollment Date</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="enrollment : ${course.enrollments}">
-        <td th:text="${enrollment.id}">ID</td>
-        <td th:text="${enrollment.studentId}">Student ID</td>
-        <td th:text="${enrollment.grade}">Grade</td>
-        <td th:text="${enrollment.enrollmentDate}">Date</td>
-    </tr>
-    </tbody>
-</table>
+<main class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" th:text="${course.title}">Course Details</h1>
+            <span class="badge text-bg-light border">ID: <strong th:text="${course.id}"></strong></span>
+            <span class="badge text-bg-warning text-dark ms-1" th:text="${course.credits + ' ECTS'}"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/courses/{id}/edit(id=${course.id})}" class="btn btn-primary btn-sm">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <a th:href="@{/courses}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to list
+            </a>
+        </div>
+    </div>
 
-<h2>Teaching Assignments</h2>
-<table border="1">
-    <thead>
-    <tr>
-        <th>Assignment ID</th>
-        <th>Staff ID</th>
-        <th>Managing Role</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="assignment : ${course.assignments}">
-        <td th:text="${assignment.id}">ID</td>
-        <td th:text="${assignment.staffId}">Staff ID</td>
-        <td th:text="${assignment.managing}">Role</td>
-    </tr>
-    </tbody>
-</table>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="content-card p-4">
+                <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Course Information</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted">ID</dt>
+                    <dd class="col-7 fw-semibold" th:text="${course.id}"></dd>
 
-<br>
-<a th:href="@{/courses}">Back to list</a>
+                    <dt class="col-5 text-muted">Title</dt>
+                    <dd class="col-7" th:text="${course.title}"></dd>
+
+                    <dt class="col-5 text-muted">Credits</dt>
+                    <dd class="col-7" th:text="${course.credits}"></dd>
+
+                    <dt class="col-5 text-muted">Department ID</dt>
+                    <dd class="col-7" th:text="${course.departmentId}"></dd>
+
+                    <dt class="col-5 text-muted">Room ID</dt>
+                    <dd class="col-7 mb-0" th:text="${course.roomId}"></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <!-- Enrollments Table -->
+            <div class="content-card overflow-hidden mb-4">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h2 class="h6 text-uppercase text-muted fw-bold mb-0">Enrollments</h2>
+                    <span class="badge rounded-pill text-bg-primary"
+                          th:text="${course.enrollments != null ? #lists.size(course.enrollments) : 0}">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th class="ps-3">Enrollment ID</th>
+                            <th>Student ID</th>
+                            <th>Grade</th>
+                            <th>Enrollment Date</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${course.enrollments == null or #lists.isEmpty(course.enrollments)}">
+                            <td colspan="4" class="text-center text-muted py-4">No students enrolled in this course yet.</td>
+                        </tr>
+                        <tr th:each="enrollment : ${course.enrollments}">
+                            <td class="ps-3 fw-semibold text-muted" th:text="${enrollment.id}">ID</td>
+                            <td class="fw-medium" th:text="${enrollment.studentId}">Student ID</td>
+                            <td><span class="badge text-bg-secondary" th:text="${enrollment.grade}">Grade</span></td>
+                            <td th:text="${enrollment.enrollmentDate}">Date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Teaching Assignments Table -->
+            <div class="content-card overflow-hidden">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h2 class="h6 text-uppercase text-muted fw-bold mb-0">Teaching Assignments</h2>
+                    <span class="badge rounded-pill text-bg-success"
+                          th:text="${course.assignments != null ? #lists.size(course.assignments) : 0}">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th class="ps-3">Assignment ID</th>
+                            <th>Staff ID</th>
+                            <th>Managing Role</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${course.assignments == null or #lists.isEmpty(course.assignments)}">
+                            <td colspan="3" class="text-center text-muted py-4">No staff assigned to this course yet.</td>
+                        </tr>
+                        <tr th:each="assignment : ${course.assignments}">
+                            <td class="ps-3 fw-semibold text-muted" th:text="${assignment.id}">ID</td>
+                            <td class="fw-medium" th:text="${assignment.staffId}">Staff ID</td>
+                            <td><span class="badge text-bg-info text-dark" th:text="${assignment.managing}">Role</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

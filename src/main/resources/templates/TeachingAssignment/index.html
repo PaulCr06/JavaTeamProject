@@ -1,62 +1,100 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Teaching Assignment List</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Teaching Assignments - UniManage')}"></head>
 <body>
-<h1>Teaching Assignment List</h1>
-<a th:href="@{/teachingassignment/new}">Add a new assignment</a>
-<br><br>
 
-<form th:action="@{/teachingassignment}" method="get">
-    <label>Course ID <input type="text" name="courseFilter" th:value="${courseFilter}"></label>
-    <label>Staff ID <input type="text" name="staffFilter" th:value="${staffFilter}"></label>
-    <label>Sort by
-        <select name="sort">
-            <option value="courseId" th:selected="${sort == 'courseId'}">Course ID</option>
-            <option value="staffId" th:selected="${sort == 'staffId'}">Staff ID</option>
-        </select>
-    </label>
-    <label>Direction
-        <select name="direction">
-            <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
-            <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
-        </select>
-    </label>
-    <button type="submit">Apply</button>
-    <a th:href="@{/teachingassignment}">Reset</a>
-</form>
-<br>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Course ID</th>
-        <th>Staff ID</th>
-        <th>Managing Role</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="item : ${assignments}">
-        <td th:text="${item.id}">ID</td>
-        <td th:text="${item.courseId}">Course ID</td>
-        <td th:text="${item.staffId}">Staff ID</td>
-        <td th:text="${item.managing}">Role</td>
-        <td>
-            <form th:action="@{/teachingassignment/{id}(id=${item.id})}" method="get" style="display:inline;">
-                <button type="submit">Details</button>
-            </form>
-            <form th:action="@{/teachingassignment/{id}/edit(id=${item.id})}" method="get" style="display:inline;">
-                <button type="submit">Update</button>
-            </form>
-            <form th:action="@{'/teachingassignment/' + ${item.id} + '/delete'}" method="post" style="display:inline;">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+<main class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-calendar-check text-warning-emphasis me-2"></i>Teaching Assignments</h1>
+            <p class="text-muted small mb-0">Assign courses to teachers and assistants by activity type (Course, Seminary, Lab).</p>
+        </div>
+        <a th:href="@{/teachingassignment/new}" class="btn btn-dark">
+            <i class="bi bi-plus-lg me-1"></i>Add Assignment
+        </a>
+    </div>
+
+    <!-- Filter & Sort Card -->
+    <div class="content-card p-3 mb-4">
+        <form th:action="@{/teachingassignment}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Course ID</label>
+                <input type="text" name="courseFilter" th:value="${courseFilter}" class="form-control form-control-sm" placeholder="Filter by course ID..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Staff ID</label>
+                <input type="text" name="staffFilter" th:value="${staffFilter}" class="form-control form-control-sm" placeholder="Filter by staff ID..." />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Sort by</label>
+                <select name="sort" class="form-select form-select-sm">
+                    <option value="courseId" th:selected="${sort == 'courseId'}">Course ID</option>
+                    <option value="staffId" th:selected="${sort == 'staffId'}">Staff ID</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Direction</label>
+                <select name="direction" class="form-select form-select-sm">
+                    <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+                    <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Apply
+                </button>
+                <a th:href="@{/teachingassignment}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Data Table -->
+    <div class="content-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th class="ps-3">ID</th>
+                    <th>Course ID</th>
+                    <th>Staff ID</th>
+                    <th>Managing Role</th>
+                    <th class="text-end pe-3">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(assignments)}">
+                    <td colspan="5" class="text-center text-muted py-4">No teaching assignments match the current filters.</td>
+                </tr>
+                <tr th:each="item : ${assignments}">
+                    <td class="ps-3 fw-semibold text-muted" th:text="${item.id}">ID</td>
+                    <td class="fw-medium" th:text="${item.courseId}">Course ID</td>
+                    <td class="fw-medium" th:text="${item.staffId}">Staff ID</td>
+                    <td><span class="badge text-bg-info text-dark" th:text="${item.managing}">Role</span></td>
+                    <td class="text-end pe-3">
+                        <div class="d-inline-flex gap-1">
+                            <a th:href="@{/teachingassignment/{id}(id=${item.id})}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Details
+                            </a>
+                            <a th:href="@{/teachingassignment/{id}/edit(id=${item.id})}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                            <form th:action="@{'/teachingassignment/' + ${item.id} + '/delete'}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this teaching assignment?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

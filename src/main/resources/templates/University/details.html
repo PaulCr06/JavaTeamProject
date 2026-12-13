@@ -1,50 +1,108 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>University Details</title>
-</head>
+<head th:replace="~{fragments/layout :: head('University Details - UniManage')}"></head>
 <body>
-<h1>University Details</h1>
 
-<p>ID: <span th:text="${university.id}"></span></p>
-<p>Name: <span th:text="${university.name}"></span></p>
-<p>City: <span th:text="${university.city}"></span></p>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<h2>Departments</h2>
-<table border="1">
-    <thead>
-    <tr>
-        <th>Department ID</th>
-        <th>Name</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="dept : ${university.departments}">
-        <td th:text="${dept.id}">ID</td>
-        <td th:text="${dept.name}">Name</td>
-    </tr>
-    </tbody>
-</table>
+<main class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" th:text="${university.name}">University Details</h1>
+            <span class="badge text-bg-light border">ID: <strong th:text="${university.id}"></strong></span>
+            <span class="badge text-bg-primary-subtle text-primary-emphasis ms-1">
+                <i class="bi bi-geo-alt me-1"></i><span th:text="${university.city}"></span>
+            </span>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/university/{id}/edit(id=${university.id})}" class="btn btn-primary btn-sm">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <a th:href="@{/university}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to list
+            </a>
+        </div>
+    </div>
 
-<h2>Rooms</h2>
-<table border="1">
-    <thead>
-    <tr>
-        <th>Room ID</th>
-        <th>Number</th>
-        <th>Capacity</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="room : ${university.rooms}">
-        <td th:text="${room.id}">ID</td>
-        <td th:text="${room.number}">Number</td>
-        <td th:text="${room.capacity}">Capacity</td>
-    </tr>
-    </tbody>
-</table>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="content-card p-4">
+                <h2 class="h6 text-uppercase text-muted fw-bold mb-3">University Information</h2>
+                <dl class="row mb-0">
+                    <dt class="col-4 text-muted">ID</dt>
+                    <dd class="col-8 fw-semibold" th:text="${university.id}"></dd>
 
-<br>
-<a th:href="@{/university}">Back to list</a>
+                    <dt class="col-4 text-muted">Name</dt>
+                    <dd class="col-8" th:text="${university.name}"></dd>
+
+                    <dt class="col-4 text-muted">City</dt>
+                    <dd class="col-8 mb-0" th:text="${university.city}"></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <!-- Departments Table -->
+            <div class="content-card overflow-hidden mb-4">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h2 class="h6 text-uppercase text-muted fw-bold mb-0">Departments</h2>
+                    <span class="badge rounded-pill text-bg-primary"
+                          th:text="${university.departments != null ? #lists.size(university.departments) : 0}">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th class="ps-3">Department ID</th>
+                            <th>Name</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${university.departments == null or #lists.isEmpty(university.departments)}">
+                            <td colspan="2" class="text-center text-muted py-4">No departments assigned to this university.</td>
+                        </tr>
+                        <tr th:each="dept : ${university.departments}">
+                            <td class="ps-3 fw-semibold text-muted" th:text="${dept.id}">ID</td>
+                            <td class="fw-medium" th:text="${dept.name}">Name</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Rooms Table -->
+            <div class="content-card overflow-hidden">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h2 class="h6 text-uppercase text-muted fw-bold mb-0">Rooms</h2>
+                    <span class="badge rounded-pill text-bg-primary"
+                          th:text="${university.rooms != null ? #lists.size(university.rooms) : 0}">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th class="ps-3">Room ID</th>
+                            <th>Number</th>
+                            <th>Capacity</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${university.rooms == null or #lists.isEmpty(university.rooms)}">
+                            <td colspan="3" class="text-center text-muted py-4">No rooms assigned to this university.</td>
+                        </tr>
+                        <tr th:each="room : ${university.rooms}">
+                            <td class="ps-3 fw-semibold text-muted" th:text="${room.id}">ID</td>
+                            <td class="fw-medium" th:text="${room.number}">Number</td>
+                            <td><span class="badge text-bg-light border" th:text="${room.capacity}">Capacity</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

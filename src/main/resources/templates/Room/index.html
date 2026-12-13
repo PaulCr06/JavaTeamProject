@@ -1,60 +1,98 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Room List</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Rooms - UniManage')}"></head>
 <body>
-<h1>Room List</h1>
-<a th:href="@{/room/new}">Add a new room</a>
-<br><br>
 
-<form th:action="@{/room}" method="get">
-    <label>Number <input type="text" name="numberFilter" th:value="${numberFilter}"></label>
-    <label>Capacity <input type="number" step="any" min="0" name="capacityFilter" th:value="${capacityFilter}"></label>
-    <label>Sort by
-        <select name="sort">
-            <option value="number" th:selected="${sort == 'number'}">Number</option>
-            <option value="capacity" th:selected="${sort == 'capacity'}">Capacity</option>
-        </select>
-    </label>
-    <label>Direction
-        <select name="direction">
-            <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
-            <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
-        </select>
-    </label>
-    <button type="submit">Apply</button>
-    <a th:href="@{/room}">Reset</a>
-</form>
-<br>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Number</th>
-        <th>Capacity</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="item : ${rooms}">
-        <td th:text="${item.id}">ID</td>
-        <td th:text="${item.number}">Number</td>
-        <td th:text="${item.capacity}">Capacity</td>
-        <td>
-            <form th:action="@{/room/{id}(id=${item.id})}" method="get" style="display:inline;">
-                <button type="submit">Details</button>
-            </form>
-            <form th:action="@{/room/{id}/edit(id=${item.id})}" method="get" style="display:inline;">
-                <button type="submit">Update</button>
-            </form>
-            <form th:action="@{'/room/' + ${item.id} + '/delete'}" method="post" style="display:inline;">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+<main class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-door-open text-primary me-2"></i>Rooms</h1>
+            <p class="text-muted small mb-0">Track lecture halls and laboratories by room number and seating capacity.</p>
+        </div>
+        <a th:href="@{/room/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add Room
+        </a>
+    </div>
+
+    <!-- Filter & Sort Card -->
+    <div class="content-card p-3 mb-4">
+        <form th:action="@{/room}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Number</label>
+                <input type="text" name="numberFilter" th:value="${numberFilter}" class="form-control form-control-sm" placeholder="Search by room number..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Min Capacity</label>
+                <input type="number" step="any" min="0" name="capacityFilter" th:value="${capacityFilter}" class="form-control form-control-sm" placeholder="e.g. 30" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Sort by</label>
+                <select name="sort" class="form-select form-select-sm">
+                    <option value="number" th:selected="${sort == 'number'}">Number</option>
+                    <option value="capacity" th:selected="${sort == 'capacity'}">Capacity</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Direction</label>
+                <select name="direction" class="form-select form-select-sm">
+                    <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+                    <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Apply
+                </button>
+                <a th:href="@{/room}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Data Table -->
+    <div class="content-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th class="ps-3">ID</th>
+                    <th>Number</th>
+                    <th>Capacity</th>
+                    <th class="text-end pe-3">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(rooms)}">
+                    <td colspan="4" class="text-center text-muted py-4">No rooms match the current filters.</td>
+                </tr>
+                <tr th:each="item : ${rooms}">
+                    <td class="ps-3 fw-semibold text-muted" th:text="${item.id}">ID</td>
+                    <td class="fw-medium" th:text="${item.number}">Number</td>
+                    <td><span class="badge text-bg-light border" th:text="${item.capacity + ' seats'}">Capacity</span></td>
+                    <td class="text-end pe-3">
+                        <div class="d-inline-flex gap-1">
+                            <a th:href="@{/room/{id}(id=${item.id})}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Details
+                            </a>
+                            <a th:href="@{/room/{id}/edit(id=${item.id})}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                            <form th:action="@{'/room/' + ${item.id} + '/delete'}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this room?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

@@ -1,34 +1,70 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title th:text="${isUpdate} ? 'Update Assignment' : 'Add Assignment'">Assignment</title>
-</head>
+<head th:replace="~{fragments/layout :: head(${isUpdate} ? 'Update Assignment - UniManage' : 'Add Assignment - UniManage')}"></head>
 <body>
-<h1 th:text="${isUpdate} ? 'Update Assignment' : 'Add a New Assignment'">Assignment</h1>
 
-<form th:action="${isUpdate} ? @{/teachingassignment/{id}(id=${teachingAssignment.id})} : @{/teachingassignment}" th:object="${teachingAssignment}" method="post">
-    <p th:if="${formError}" th:text="${formError}" role="alert"></p>
-    <p th:if="${isUpdate}">ID: <strong th:text="${teachingAssignment.id}"></strong></p>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-    <label>Course ID:</label>
-    <input type="text" th:field="*{courseId}" required />
-    <span th:if="${#fields.hasErrors('courseId')}" th:errors="*{courseId}" role="alert"></span><br><br>
+<main class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h3 fw-bold mb-0" th:text="${isUpdate} ? 'Update Assignment' : 'Add a New Assignment'">Assignment</h1>
+                <a th:href="@{/teachingassignment}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to list
+                </a>
+            </div>
 
-    <label>Staff ID:</label>
-    <input type="text" th:field="*{staffId}" required />
-    <span th:if="${#fields.hasErrors('staffId')}" th:errors="*{staffId}" role="alert"></span><br><br>
+            <div class="content-card p-4">
+                <form th:action="${isUpdate} ? @{/teachingassignment/{id}(id=${teachingAssignment.id})} : @{/teachingassignment}"
+                      th:object="${teachingAssignment}" method="post" novalidate>
 
-    <label>Managing Role:</label>
-    <select th:field="*{managing}" required>
-        <option th:each="type : ${managingTypes}"
-                th:value="${type}"
-                th:text="${type}"></option>
-    </select>
-    <span th:if="${#fields.hasErrors('managing')}" th:errors="*{managing}" role="alert"></span><br><br>
+                    <div th:if="${formError}" class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span th:text="${formError}"></span>
+                    </div>
 
-    <button type="submit">Save</button>
-</form>
-<br>
-<a th:href="@{/teachingassignment}">Back to list</a>
+                    <div th:if="${isUpdate}" class="mb-3">
+                        <span class="badge text-bg-light border px-3 py-2">
+                            Assignment ID: <strong th:text="${teachingAssignment.id}"></strong>
+                        </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Course ID</label>
+                        <input type="text" th:field="*{courseId}" class="form-control"
+                               th:classappend="${#fields.hasErrors('courseId')} ? 'is-invalid'" required />
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('courseId')}" th:errors="*{courseId}" role="alert"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Staff ID</label>
+                        <input type="text" th:field="*{staffId}" class="form-control"
+                               th:classappend="${#fields.hasErrors('staffId')} ? 'is-invalid'" required />
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('staffId')}" th:errors="*{staffId}" role="alert"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Managing Role</label>
+                        <select th:field="*{managing}" class="form-select"
+                                th:classappend="${#fields.hasErrors('managing')} ? 'is-invalid'" required>
+                            <option th:each="type : ${managingTypes}" th:value="${type}" th:text="${type}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('managing')}" th:errors="*{managing}" role="alert"></div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark px-4">
+                            <i class="bi bi-check-lg me-1"></i>Save
+                        </button>
+                        <a th:href="@{/teachingassignment}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

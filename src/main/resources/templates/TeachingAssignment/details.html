@@ -1,16 +1,49 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Assignment Details</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Assignment Details - UniManage')}"></head>
 <body>
-<h1>Assignment Details</h1>
 
-<p>ID: <span th:text="${assignment.id}"></span></p>
-<p>Course ID: <span th:text="${assignment.courseId}"></span></p>
-<p>Staff ID: <span th:text="${assignment.staffId}"></span></p>
-<p>Managing Role: <span th:text="${assignment.managing}"></span></p>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<a th:href="@{/teachingassignment}">Back to list</a>
+<main class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Assignment Details</h1>
+                    <span class="badge text-bg-light border">ID: <strong th:text="${assignment.id}"></strong></span>
+                    <span class="badge text-bg-info text-dark ms-1" th:text="${assignment.managing}"></span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/teachingassignment/{id}/edit(id=${assignment.id})}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <a th:href="@{/teachingassignment}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i>Back to list
+                    </a>
+                </div>
+            </div>
+
+            <div class="content-card p-4">
+                <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Assignment Summary</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted">Assignment ID</dt>
+                    <dd class="col-7 fw-semibold" th:text="${assignment.id}"></dd>
+
+                    <dt class="col-5 text-muted">Course ID</dt>
+                    <dd class="col-7 fw-medium" th:text="${assignment.courseId}"></dd>
+
+                    <dt class="col-5 text-muted">Staff ID</dt>
+                    <dd class="col-7 fw-medium" th:text="${assignment.staffId}"></dd>
+
+                    <dt class="col-5 text-muted">Managing Role</dt>
+                    <dd class="col-7 mb-0"><span class="badge text-bg-info text-dark" th:text="${assignment.managing}"></span></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

@@ -1,17 +1,52 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Enrollment Details</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Enrollment Details - UniManage')}"></head>
 <body>
-<h1>Enrollment Details</h1>
 
-<p>ID: <span th:text="${enrollment.id}"></span></p>
-<p>Student ID: <span th:text="${enrollment.studentId}"></span></p>
-<p>Course ID: <span th:text="${enrollment.courseId}"></span></p>
-<p>Grade: <span th:text="${enrollment.grade}"></span></p>
-<p>Enrollment Date: <span th:text="${enrollment.enrollmentDate}"></span></p>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<a th:href="@{/enrollment}">Back to list</a>
+<main class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Enrollment Details</h1>
+                    <span class="badge text-bg-light border">ID: <strong th:text="${enrollment.id}"></strong></span>
+                    <span class="badge text-bg-secondary ms-1" th:text="'Grade: ' + ${enrollment.grade}"></span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/enrollment/{id}/edit(id=${enrollment.id})}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-pencil me-1"></i>Edit
+                    </a>
+                    <a th:href="@{/enrollment}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i>Back to list
+                    </a>
+                </div>
+            </div>
+
+            <div class="content-card p-4">
+                <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Registration Summary</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted">Enrollment ID</dt>
+                    <dd class="col-7 fw-semibold" th:text="${enrollment.id}"></dd>
+
+                    <dt class="col-5 text-muted">Student ID</dt>
+                    <dd class="col-7 fw-medium" th:text="${enrollment.studentId}"></dd>
+
+                    <dt class="col-5 text-muted">Course ID</dt>
+                    <dd class="col-7 fw-medium" th:text="${enrollment.courseId}"></dd>
+
+                    <dt class="col-5 text-muted">Grade</dt>
+                    <dd class="col-7"><span class="badge text-bg-secondary" th:text="${enrollment.grade}"></span></dd>
+
+                    <dt class="col-5 text-muted">Enrollment Date</dt>
+                    <dd class="col-7 mb-0" th:text="${enrollment.enrollmentDate}"></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

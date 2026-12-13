@@ -1,38 +1,79 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title th:text="${isUpdate} ? 'Update Enrollment' : 'Add Enrollment'">Enrollment</title>
-</head>
+<head th:replace="~{fragments/layout :: head(${isUpdate} ? 'Update Enrollment - UniManage' : 'Add Enrollment - UniManage')}"></head>
 <body>
-<h1 th:text="${isUpdate} ? 'Update Enrollment' : 'Add a New Enrollment'">Enrollment</h1>
 
-<form th:action="${isUpdate} ? @{/enrollment/{id}(id=${enrollment.id})} : @{/enrollment}" th:object="${enrollment}" method="post">
-    <p th:if="${formError}" th:text="${formError}" role="alert"></p>
-    <p th:if="${isUpdate}">ID: <strong th:text="${enrollment.id}"></strong></p>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-    <label>Student ID:</label>
-    <input type="text" th:field="*{studentId}" required />
-    <span th:if="${#fields.hasErrors('studentId')}" th:errors="*{studentId}" role="alert"></span><br><br>
+<main class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h3 fw-bold mb-0" th:text="${isUpdate} ? 'Update Enrollment' : 'Add a New Enrollment'">Enrollment</h1>
+                <a th:href="@{/enrollment}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to list
+                </a>
+            </div>
 
-    <label>Course ID:</label>
-    <input type="text" th:field="*{courseId}" required />
-    <span th:if="${#fields.hasErrors('courseId')}" th:errors="*{courseId}" role="alert"></span><br><br>
+            <div class="content-card p-4">
+                <form th:action="${isUpdate} ? @{/enrollment/{id}(id=${enrollment.id})} : @{/enrollment}"
+                      th:object="${enrollment}" method="post" novalidate>
 
-    <label>Grade:</label>
-    <select th:field="*{grade}" required>
-        <option th:each="type : ${gradeTypes}"
-                th:value="${type}"
-                th:text="${type}"></option>
-    </select>
-    <span th:if="${#fields.hasErrors('grade')}" th:errors="*{grade}" role="alert"></span><br><br>
+                    <div th:if="${formError}" class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span th:text="${formError}"></span>
+                    </div>
 
-    <label>Enrollment Date:</label>
-    <input type="date" th:field="*{enrollmentDate}" required />
-    <span th:if="${#fields.hasErrors('enrollmentDate')}" th:errors="*{enrollmentDate}" role="alert"></span><br><br>
+                    <div th:if="${isUpdate}" class="mb-3">
+                        <span class="badge text-bg-light border px-3 py-2">
+                            Enrollment ID: <strong th:text="${enrollment.id}"></strong>
+                        </span>
+                    </div>
 
-    <button type="submit">Save</button>
-</form>
-<br>
-<a th:href="@{/enrollment}">Back to list</a>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Student ID</label>
+                            <input type="text" th:field="*{studentId}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('studentId')} ? 'is-invalid'" required />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('studentId')}" th:errors="*{studentId}" role="alert"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Course ID</label>
+                            <input type="text" th:field="*{courseId}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('courseId')} ? 'is-invalid'" required />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('courseId')}" th:errors="*{courseId}" role="alert"></div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Grade</label>
+                            <select th:field="*{grade}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('grade')} ? 'is-invalid'" required>
+                                <option th:each="g : ${grades}" th:value="${g}" th:text="${g}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('grade')}" th:errors="*{grade}" role="alert"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Enrollment Date</label>
+                            <input type="date" th:field="*{enrollmentDate}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('enrollmentDate')} ? 'is-invalid'" required />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('enrollmentDate')}" th:errors="*{enrollmentDate}" role="alert"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark px-4">
+                            <i class="bi bi-check-lg me-1"></i>Save
+                        </button>
+                        <a th:href="@{/enrollment}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>
