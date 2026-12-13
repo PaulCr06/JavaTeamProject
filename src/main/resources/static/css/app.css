@@ -1,0 +1,94 @@
+:root {
+    --uni-navy: #0f172a;
+    --uni-slate: #1e293b;
+    --uni-accent: #4f46e5;
+    --uni-bg: #f8fafc;
+    --uni-border: #e2e8f0;
+}
+
+body {
+    background-color: var(--uni-bg);
+    color: #1e293b;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+.uni-navbar {
+    background: linear-gradient(90deg, var(--uni-navy), var(--uni-slate));
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+}
+
+.uni-navbar .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.uni-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.82);
+    font-weight: 500;
+    border-radius: 0.45rem;
+    padding: 0.45rem 0.75rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.uni-navbar .nav-link:hover,
+.uni-navbar .nav-link.active {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+    color: #ffffff;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+}
+
+.entity-card {
+    background: #ffffff;
+    border: 1px solid var(--uni-border);
+    border-radius: 0.9rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.entity-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    border-color: #cbd5e1;
+}
+
+.entity-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.content-card {
+    background: #ffffff;
+    border: 1px solid var(--uni-border);
+    border-radius: 0.9rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.table thead th {
+    background-color: #f1f5f9;
+    color: #334155;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--uni-border);
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.storage-switcher .btn {
+    font-size: 0.78rem;
+    padding: 0.28rem 0.6rem;
+}
