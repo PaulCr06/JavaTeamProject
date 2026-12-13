@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Repository
-@Profile("db")
+@Profile("mysql")
 public class DBTeachingAssignmentRepository extends DBRepository<TeachingAssignment, String> implements TeachingAssignmentRepository {
 
     public DBTeachingAssignmentRepository(TransactionTemplate transactionTemplate) {

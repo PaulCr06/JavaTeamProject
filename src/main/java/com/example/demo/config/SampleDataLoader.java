@@ -37,7 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Profile({"memory", "db"})
+@Profile({"memory", "mysql"})
 public class SampleDataLoader implements ApplicationRunner {
     private final ObjectMapper objectMapper;
     private final ObjectProvider<TransactionTemplate> transactionTemplates;

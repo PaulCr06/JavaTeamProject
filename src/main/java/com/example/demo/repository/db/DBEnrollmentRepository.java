@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Repository
-@Profile("db")
+@Profile("mysql")
 public class DBEnrollmentRepository extends DBRepository<Enrollment, String> implements EnrollmentRepository {
 
     public DBEnrollmentRepository(TransactionTemplate transactionTemplate) {
