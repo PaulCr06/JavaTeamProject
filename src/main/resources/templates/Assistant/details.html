@@ -1,31 +1,77 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><title>Assistant Details</title></head>
+<head th:replace="~{fragments/layout :: head('Assistant Details - UniManage')}"></head>
 <body>
-<h1>Assistant Details</h1>
-<p>ID: <span th:text="${assistant.id}"></span></p>
-<p>Name: <span th:text="${assistant.name}"></span></p>
-<p>Role: <span th:text="${assistant.role}"></span></p>
 
-<h2>Teaching Assignments</h2>
-<table border="1">
-    <thead>
-    <tr>
-        <th>Assignment ID</th>
-        <th>Course ID</th>
-        <th>Managing Role</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="assignment : ${assistant.assignments}">
-        <td th:text="${assignment.id}">ID</td>
-        <td th:text="${assignment.courseId}">Course ID</td>
-        <td th:text="${assignment.managing}">Role</td>
-    </tr>
-    </tbody>
-</table>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<br>
-<a th:href="@{/assistant}">Back to list</a>
+<main class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" th:text="${assistant.name}">Assistant Details</h1>
+            <span class="badge text-bg-light border">ID: <strong th:text="${assistant.id}"></strong></span>
+            <span class="badge text-bg-info text-dark ms-1" th:text="${assistant.role}"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/assistant/{id}/edit(id=${assistant.id})}" class="btn btn-primary btn-sm">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <a th:href="@{/assistant}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to list
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="content-card p-4 h-100">
+                <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Assistant Information</h2>
+                <dl class="row mb-0">
+                    <dt class="col-4 text-muted">ID</dt>
+                    <dd class="col-8 fw-semibold" th:text="${assistant.id}"></dd>
+
+                    <dt class="col-4 text-muted">Name</dt>
+                    <dd class="col-8" th:text="${assistant.name}"></dd>
+
+                    <dt class="col-4 text-muted">Role</dt>
+                    <dd class="col-8 mb-0"><span class="badge text-bg-info text-dark" th:text="${assistant.role}"></span></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="content-card overflow-hidden">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h2 class="h6 text-uppercase text-muted fw-bold mb-0">Teaching Assignments</h2>
+                    <span class="badge rounded-pill text-bg-primary"
+                          th:text="${assistant.assignments != null ? #lists.size(assistant.assignments) : 0}">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th class="ps-3">Assignment ID</th>
+                            <th>Course ID</th>
+                            <th>Managing Role</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${assistant.assignments == null or #lists.isEmpty(assistant.assignments)}">
+                            <td colspan="3" class="text-center text-muted py-4">No teaching assignments yet.</td>
+                        </tr>
+                        <tr th:each="assignment : ${assistant.assignments}">
+                            <td class="ps-3 fw-semibold text-muted" th:text="${assignment.id}">ID</td>
+                            <td class="fw-medium" th:text="${assignment.courseId}">Course ID</td>
+                            <td><span class="badge text-bg-info text-dark" th:text="${assignment.managing}">Role</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>

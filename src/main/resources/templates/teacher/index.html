@@ -1,66 +1,104 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Teacher List</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Teachers - UniManage')}"></head>
 <body>
-<h1>Teacher List</h1>
-<a th:href="@{/teacher/new}">Add a new teacher</a>
-<br><br>
 
-<form th:action="@{/teacher}" method="get">
-    <label>Name <input type="text" name="nameFilter" th:value="${nameFilter}"></label>
-    <label>Email <input type="text" name="emailFilter" th:value="${emailFilter}"></label>
-    <label>Sort by
-        <select name="sort">
-            <option value="name" th:selected="${sort == 'name'}">Name</option>
-            <option value="title" th:selected="${sort == 'title'}">Title</option>
-        </select>
-    </label>
-    <label>Direction
-        <select name="direction">
-            <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
-            <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
-        </select>
-    </label>
-    <button type="submit">Apply</button>
-    <a th:href="@{/teacher}">Reset</a>
-</form>
-<br>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Title</th>
-        <th>Department ID</th>
-        <th>Email</th>
-        <th>Hire Date</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="item : ${teachers}">
-        <td th:text="${item.id}">ID</td>
-        <td th:text="${item.name}">Name</td>
-        <td th:text="${item.title}">Title</td>
-        <td th:text="${item.departmentId}">Dep ID</td>
-        <td th:text="${item.email}">Email</td>
-        <td th:text="${item.hireDate}">Date</td>
-        <td>
-            <form th:action="@{/teacher/{id}(id=${item.id})}" method="get" style="display:inline;">
-                <button type="submit">Details</button>
-            </form>
-            <form th:action="@{/teacher/{id}/edit(id=${item.id})}" method="get" style="display:inline;">
-                <button type="submit">Update</button>
-            </form>
-            <form th:action="@{'/teacher/' + ${item.id} + '/delete'}" method="post" style="display:inline;">
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+<main class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-person-workspace text-success me-2"></i>Teachers</h1>
+            <p class="text-muted small mb-0">Academic faculty (extends Staff) assigned to departments and courses.</p>
+        </div>
+        <a th:href="@{/teacher/new}" class="btn btn-success">
+            <i class="bi bi-plus-lg me-1"></i>Add Teacher
+        </a>
+    </div>
+
+    <!-- Filter & Sort Card -->
+    <div class="content-card p-3 mb-4">
+        <form th:action="@{/teacher}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Name</label>
+                <input type="text" name="nameFilter" th:value="${nameFilter}" class="form-control form-control-sm" placeholder="Search by name..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Email</label>
+                <input type="text" name="emailFilter" th:value="${emailFilter}" class="form-control form-control-sm" placeholder="Search by email..." />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Sort by</label>
+                <select name="sort" class="form-select form-select-sm">
+                    <option value="name" th:selected="${sort == 'name'}">Name</option>
+                    <option value="title" th:selected="${sort == 'title'}">Title</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Direction</label>
+                <select name="direction" class="form-select form-select-sm">
+                    <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+                    <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Apply
+                </button>
+                <a th:href="@{/teacher}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Data Table -->
+    <div class="content-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th class="ps-3">ID</th>
+                    <th>Name</th>
+                    <th>Title</th>
+                    <th>Department</th>
+                    <th>Email</th>
+                    <th>Hire Date</th>
+                    <th class="text-end pe-3">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(teachers)}">
+                    <td colspan="7" class="text-center text-muted py-4">No teachers match the current filters.</td>
+                </tr>
+                <tr th:each="item : ${teachers}">
+                    <td class="ps-3 fw-semibold text-muted" th:text="${item.id}">ID</td>
+                    <td class="fw-medium" th:text="${item.name}">Name</td>
+                    <td><span class="badge text-bg-light border" th:text="${item.title}">Title</span></td>
+                    <td><span class="badge text-bg-primary-subtle text-primary-emphasis" th:text="${item.departmentId}">Dep ID</span></td>
+                    <td th:text="${item.email}">Email</td>
+                    <td th:text="${item.hireDate}">Date</td>
+                    <td class="text-end pe-3">
+                        <div class="d-inline-flex gap-1">
+                            <a th:href="@{/teacher/{id}(id=${item.id})}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Details
+                            </a>
+                            <a th:href="@{/teacher/{id}/edit(id=${item.id})}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                            <form th:action="@{'/teacher/' + ${item.id} + '/delete'}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this teacher?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 </html>
